@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ColabChem</title>
-<meta name="description" content="Google Colab で UMA による構造最適化・スキャン・遷移状態探索と、DFT の一点計算・静電ポテンシャル・分子軌道の表示を、フォーム入力だけで行うノートブック集。">
+<meta name="description" content="Google Colab で機械学習ポテンシャルによる構造最適化・スキャン・遷移状態探索と、DFT の一点計算・静電ポテンシャル・分子軌道の表示を、フォーム入力だけで行うノートブック集。">
 <link rel="alternate" hreflang="ja" href="https://rchibachiba.github.io/ColabChem/">
 <link rel="alternate" hreflang="en" href="https://rchibachiba.github.io/ColabChem/en/">
 <style>
@@ -139,67 +139,67 @@ footer p { margin: 0 0 6px; }
       </details>
     </div>
     <h1>ColabChem</h1>
-    <p>Google Colab で開いて「すべて実行」を押し、構造ファイルを選ぶだけ。Meta の機械学習ポテンシャル UMA による構造最適化・スキャン・遷移状態探索と、DFT の一点計算・静電ポテンシャル・分子軌道（HOMO・LUMO）の表示ができます。</p>
+    <p>Google Colab で開いて「すべて実行」を押し、構造ファイルを選ぶだけ。Meta の機械学習ポテンシャル（MLIP。UMA・eSEN・AllScAIP）による構造最適化・スキャン・遷移状態探索と、DFT の一点計算・静電ポテンシャル・分子軌道（HOMO・LUMO）の表示ができます。</p>
   </header>
 
   <main>
     <section aria-labelledby="notebooks">
-      <h2 id="notebooks">ColabUMA：UMA を使うノート</h2>
+      <h2 id="notebooks">ColabMLIP：MLIP を使うノート</h2>
       <div class="cards">
         <article class="card">
-          <h3>ColabUMA Opt</h3>
+          <h3>ColabMLIP Opt</h3>
           <p>構造最適化。振動計算と、最適化した構造での DFT 一点計算もできます。</p>
           <dl>
             <dt>入力</dt><dd>xyz または gjf を1つ</dd>
             <dt>主な出力</dt><dd>最適化構造、GaussView で開ける経路と振動、DFT のエネルギー</dd>
           </dl>
-          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Opt.ipynb" aria-label="ColabUMA Opt を Colab で開く">Colab で開く</a>
+          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Opt.ipynb" aria-label="ColabMLIP Opt を Colab で開く">Colab で開く</a>
         </article>
 
         <article class="card">
-          <h3>ColabUMA Scan</h3>
+          <h3>ColabMLIP Scan</h3>
           <p>結合長・角度・二面角の緩和スキャン。Gaussian の <code>opt=modredundant</code> の <code>S</code> 指定に相当します。</p>
           <dl>
             <dt>入力</dt><dd>xyz または gjf を1つ</dd>
             <dt>主な出力</dt><dd>各点のエネルギー（CSV）と構造、スキャン前後の最適化構造</dd>
           </dl>
-          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Scan.ipynb" aria-label="ColabUMA Scan を Colab で開く">Colab で開く</a>
+          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Scan.ipynb" aria-label="ColabMLIP Scan を Colab で開く">Colab で開く</a>
         </article>
 
         <article class="card">
-          <h3>ColabUMA Conf</h3>
+          <h3>ColabMLIP Conf</h3>
           <p>配座探索。高温 MD で集めた構造を最適化し、重複を除いて低エネルギーの数構造を出します。金属錯体と基質の会合体にも使えます。</p>
           <dl>
             <dt>入力</dt><dd>xyz または gjf を1つ（錯体に基質を置いた構造）</dd>
             <dt>主な出力</dt><dd>低エネルギーの配座（既定は5個）と ΔE、DFT のエネルギー</dd>
           </dl>
-          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Conf.ipynb" aria-label="ColabUMA Conf を Colab で開く">Colab で開く</a>
+          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Conf.ipynb" aria-label="ColabMLIP Conf を Colab で開く">Colab で開く</a>
         </article>
 
         <article class="card">
-          <h3>ColabUMA TS</h3>
+          <h3>ColabMLIP TS</h3>
           <p>遷移状態探索。DMF で経路を求めて Sella で最適化し、虚振動・簡易 IRC・DFT 一点計算まで行います。</p>
           <dl>
             <dt>入力</dt><dd>原子の順番がそろった反応物と生成物、または TS の初期構造</dd>
             <dt>主な出力</dt><dd>TS 構造、虚振動、反応経路、Gaussian 用 gjf、活性化エネルギー</dd>
           </dl>
-          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_TS.ipynb" aria-label="ColabUMA TS を Colab で開く">Colab で開く</a>
+          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_TS.ipynb" aria-label="ColabMLIP TS を Colab で開く">Colab で開く</a>
         </article>
 
         <article class="card">
-          <h3>ColabUMA Workflow</h3>
+          <h3>ColabMLIP Workflow</h3>
           <p>最適化 → スキャン → 遷移状態 → DFT 一点計算を、1つのセッションで続けて実行します。インストールとモデル読み込みは1回で済みます。</p>
           <dl>
             <dt>入力</dt><dd>xyz または gjf を1つ</dd>
             <dt>主な出力</dt><dd>全段階の結果をまとめた ZIP</dd>
           </dl>
-          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Workflow.ipynb" aria-label="ColabUMA Workflow を Colab で開く">Colab で開く</a>
+          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Workflow.ipynb" aria-label="ColabMLIP Workflow を Colab で開く">Colab で開く</a>
         </article>
       </div>
     </section>
 
     <section aria-labelledby="notebooks-dft">
-      <h2 id="notebooks-dft">ColabDFT：UMA を使わないノート</h2>
+      <h2 id="notebooks-dft">ColabDFT：MLIP を使わないノート</h2>
       <div class="cards">
         <article class="card">
           <div><span class="tag">トークン不要</span></div>
@@ -256,7 +256,7 @@ footer p { margin: 0 0 6px; }
 
     <section aria-labelledby="models">
       <h2 id="models">モデル（ポテンシャル）の選び方</h2>
-      <p>ColabUMA のノートでは、UMA のほかに eSEN と AllScAIP も選べます。迷ったら既定の <code>uma-s-1p1</code> で十分です。</p>
+      <p>ColabMLIP のノートでは、UMA のほかに eSEN と AllScAIP も選べます。迷ったら既定の <code>uma-s-1p1</code> で十分です。</p>
       <div class="table-scroll">
         <table>
           <thead><tr><th scope="col">こんなとき</th><th scope="col">モデル</th></tr></thead>
@@ -292,10 +292,10 @@ footer p { margin: 0 0 6px; }
     <section aria-labelledby="notes">
       <h2 id="notes">注意事項</h2>
       <ul>
-        <li>UMA は機械学習ポテンシャルであり、DFT の代わりにはなりません。最終的なエネルギー比較は DFT で確認してください。</li>
+        <li>機械学習ポテンシャル（MLIP）は DFT の代わりにはなりません。最終的なエネルギー比較は DFT で確認してください。</li>
         <li>最適化は鞍点に収束することがあります。重要な構造は振動計算で確認してください。</li>
-        <li>TS ノートで見つかるのは UMA のポテンシャル面の TS です。最終的には DFT で TS 最適化と IRC を行ってください。</li>
-        <li>扱える元素は、UMA を使うノートでは H〜Bi、ColabDFT では H〜Rn です。周期系には対応していません。</li>
+        <li>TS ノートで見つかるのは MLIP のポテンシャル面の TS です。最終的には DFT で TS 最適化と IRC を行ってください。</li>
+        <li>扱える元素は、MLIP を使うノートでは H〜Bi、ColabDFT では H〜Rn です。周期系には対応していません。</li>
       </ul>
     </section>
     <section class="cite" aria-labelledby="cite">

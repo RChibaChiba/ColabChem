@@ -1,6 +1,6 @@
 """DFT の一点計算（gpu4pyscf。GPU で使えなければ CPU の PySCF）。
 
-UMA で求めた構造や入力の構造で DFT のエネルギーを計算する。反応物・TS・生成物なら活性化エネルギーも比べる。
+MLIP で求めた構造や入力の構造で DFT のエネルギーを計算する。反応物・TS・生成物なら活性化エネルギーも比べる。
 """
 import math
 import time
@@ -24,7 +24,7 @@ BASIS_SETS = ["def2-SVP", "def2-TZVP", "def2-TZVPD"]
 MAX_Z = 86  # def2 基底関数があるのは H〜Rn
 
 GB = 1e9
-# UMA のノートで DFT 一点計算にかける時間の既定値（分）。全構造の合計
+# MLIP のノートで DFT 一点計算にかける時間の既定値（分）。全構造の合計
 TIME_LIMIT_MIN = 60
 # Colab の無料版でランタイムが続く最長時間の目安（時間）と、そのあとの保存に残しておく時間（分）
 COLAB_MAX_HOURS = 12
@@ -38,7 +38,7 @@ HOST_DANGER_FRACTION = 0.7
 
 @dataclass
 class Job:
-    """UMA を使わない計算（ColabDFT SPE / ESP）のフォームの値。"""
+    """MLIP を使わない計算（ColabDFT SPE / ESP）のフォームの値。"""
     out_prefix: str
     charge: int
     multiplicity: int
@@ -251,7 +251,7 @@ def run(points, charge, multiplicity, functional, basis, keep_density=False, tim
     """points は [(名前, atoms), ...]。各構造の一点計算の結果を返す。
 
     time_limit_min：全構造の合計の時間の上限（分）。0 なら上限なし（Colab ではランタイムの最長時間の目安まで）。
-    fallback：メモリ不足・時間切れのとき、ColabUMAError ではなく DFTSkipped を投げる（UMA のノートで DFT だけ飛ばす）。
+    fallback：メモリ不足・時間切れのとき、ColabUMAError ではなく DFTSkipped を投げる（MLIP のノートで DFT だけ飛ばす）。
     メモリが明らかに足りない見込みのときも、fallback なら計算を始めずに飛ばす。そうでなければ注意だけ出して計算する。
     """
     functional, basis = parse_method(functional, basis)
@@ -265,7 +265,7 @@ def run(points, charge, multiplicity, functional, basis, keep_density=False, tim
     try:
         import torch
         if torch.cuda.is_available():
-            torch.cuda.empty_cache()  # UMA が使った GPU メモリを空ける
+            torch.cuda.empty_cache()  # MLIP が使った GPU メモリを空ける
     except ImportError:
         pass
     _free_gpu()
@@ -276,7 +276,7 @@ def run(points, charge, multiplicity, functional, basis, keep_density=False, tim
         raise ColabUMAError(reason, hint, ja=ja, ja_hint=ja_hint)
 
     level, msg, hint, est = check_memory(points, charge, multiplicity, basis, quiet=True)
-    if level == "danger" and fallback:  # UMA のノートでは、落ちて UMA の結果まで消えないように DFT を飛ばす
+    if level == "danger" and fallback:  # MLIP のノートでは、落ちて MLIP の結果まで消えないように DFT を飛ばす
         stop(f"DFT is expected to run out of memory. {msg}", hint, [])
     if level != "ok":  # DFT だけのノートでは、見積もりは上限なので注意だけして計算してみる
         warn(f"DFT memory: {msg}", hint)
@@ -328,7 +328,7 @@ def run(points, charge, multiplicity, functional, basis, keep_density=False, tim
 
 def run_optional(points, charge, multiplicity, functional, basis, uma_rows, time_limit_min=TIME_LIMIT_MIN,
                  geometry=None):
-    """UMA のノートの DFT 一点計算。メモリ不足・時間切れ・計算のエラーでは DFT だけを飛ばし、UMA の結果の保存まで
+    """MLIP のノートの DFT 一点計算。メモリ不足・時間切れ・計算のエラーでは DFT だけを飛ばし、MLIP の結果の保存まで
     進められるようにする。(files, log) を返す（飛ばしたときも、終わった構造の分は入れる）。"""
     try:
         res = run(points, charge, multiplicity, functional, basis, time_limit_min=time_limit_min, fallback=True)
@@ -337,7 +337,7 @@ def run_optional(points, charge, multiplicity, functional, basis, uma_rows, time
         reason, hint, done = e.reason, e.hint, e.done
     except ColabUMAError as e:
         reason, hint, done = e.message, e.hint, []
-    except Exception as e:  # 予想していないエラーでも、UMA の結果は保存する
+    except Exception as e:  # 予想していないエラーでも、MLIP の結果は保存する
         reason, hint, done = f"An error occurred in DFT ({type(e).__name__}: {str(e)[:200]}).", "", []
     _free_gpu()
     warn(f"DFT single points were skipped. {reason}",
@@ -353,7 +353,7 @@ def run_optional(points, charge, multiplicity, functional, basis, uma_rows, time
 
 
 def report(dft_res, uma_rows, geometry=None):
-    """UMA と DFT のエネルギー差を並べて表示する。geometry は構造の説明。(files, log) を返す。"""
+    """MLIP と DFT のエネルギー差を並べて表示する。geometry は構造の説明。(files, log) を返す。"""
     import pandas as pd
     from IPython.display import display
 

@@ -6,18 +6,18 @@
 
 | ノート | 内容 | 開く |
 |---|---|---|
-| ColabUMA Opt | 構造最適化 → DFT一点計算 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Opt.ipynb) |
-| ColabUMA Scan | 緩和スキャン（結合長・角度・二面角） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Scan.ipynb) |
-| ColabUMA Conf | 配座探索（高温MD → 最適化 → 低エネルギーの数構造）。金属錯体と基質の会合体など | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Conf.ipynb) |
-| ColabUMA TS | 遷移状態探索（DMF → Sella → DFT一点計算） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_TS.ipynb) |
-| ColabUMA Workflow | 最適化 → スキャン → 遷移状態を1つのセッションで続けて実行 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Workflow.ipynb) |
-| ColabDFT SPE | DFT一点計算のみ（UMAもトークンも不要） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_SPE.ipynb) |
-| ColabDFT ESP | DFT一点計算と静電ポテンシャル（ESP）の3D表示（UMAもトークンも不要） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_ESP.ipynb) |
-| ColabDFT MO | DFT一点計算と分子軌道（HOMO・LUMO など）の3D表示（UMAもトークンも不要） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_MO.ipynb) |
+| ColabMLIP Opt | 構造最適化 → DFT一点計算 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Opt.ipynb) |
+| ColabMLIP Scan | 緩和スキャン（結合長・角度・二面角） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Scan.ipynb) |
+| ColabMLIP Conf | 配座探索（高温MD → 最適化 → 低エネルギーの数構造）。金属錯体と基質の会合体など | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Conf.ipynb) |
+| ColabMLIP TS | 遷移状態探索（DMF → Sella → DFT一点計算） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_TS.ipynb) |
+| ColabMLIP Workflow | 最適化 → スキャン → 遷移状態を1つのセッションで続けて実行 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Workflow.ipynb) |
+| ColabDFT SPE | DFT一点計算のみ（MLIPもトークンも不要） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_SPE.ipynb) |
+| ColabDFT ESP | DFT一点計算と静電ポテンシャル（ESP）の3D表示（MLIPもトークンも不要） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_ESP.ipynb) |
+| ColabDFT MO | DFT一点計算と分子軌道（HOMO・LUMO など）の3D表示（MLIPもトークンも不要） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_MO.ipynb) |
 
-Google Colabで開いて「すべて実行」するだけで、Metaの機械学習ポテンシャル **UMA** を使って分子の構造最適化、緩和スキャン、遷移状態探索ができるノートブックです。xyz か Gaussian の gjf で構造を入れて、電荷とスピン多重度を指定するだけで使えます。
+Google Colabで開いて「すべて実行」するだけで、Metaの機械学習ポテンシャル（MLIP。既定は **UMA**、ほかに eSEN・AllScAIP）を使って分子の構造最適化、緩和スキャン、遷移状態探索ができるノートブックです。xyz か Gaussian の gjf で構造を入れて、電荷とスピン多重度を指定するだけで使えます。
 
-ノートのフォーム・メッセージ・ログは英語です。エラーには日本語の説明も出ます。ノート冒頭の説明とこの README は日本語です。冒頭の説明が英語のノートは、同じ名前に `_en` を付けたもの（例：`ColabUMA_Opt_en.ipynb`）で、中身のコードは同じです。
+ノートのフォーム・メッセージ・ログは英語です。エラーには日本語の説明も出ます。ノート冒頭の説明とこの README は日本語です。冒頭の説明が英語のノートは、同じ名前に `_en` を付けたもの（例：`ColabMLIP_Opt_en.ipynb`）で、中身のコードは同じです。
 
 <!-- TODO: 画面のスクリーンショットを置く（例：docs/screenshot.png） -->
 
@@ -29,10 +29,10 @@ Google Colabで開いて「すべて実行」するだけで、Metaの機械学�
 - 最適化した構造での DFT の一点計算（GPU4PySCF）
 - 3D表示、エネルギー（eV・Hartree）、収束グラフの表示と、結果一式のZIPダウンロード
 
-- 結合長・角度・二面角の緩和スキャンと、スキャン前後の最適化（[ColabUMA Scan](#colabuma-scan)）
-- 金属錯体と基質の会合体などの配座探索（高温 MD → 最適化 → 重複を除いて低エネルギーの数構造）（[ColabUMA Conf](#colabuma-conf)）
-- 反応物と生成物からの遷移状態探索（DMF → Sella）、虚振動の確認、簡易IRC、DFT の一点計算（[ColabUMA TS](#colabuma-ts)）
-- 最適化 → スキャン → 遷移状態を、インストールとモデル読み込み1回で続けて実行（[ColabUMA Workflow](#colabuma-workflow)）
+- 結合長・角度・二面角の緩和スキャンと、スキャン前後の最適化（[ColabMLIP Scan](#colabmlip-scan)）
+- 金属錯体と基質の会合体などの配座探索（高温 MD → 最適化 → 重複を除いて低エネルギーの数構造）（[ColabMLIP Conf](#colabmlip-conf)）
+- 反応物と生成物からの遷移状態探索（DMF → Sella）、虚振動の確認、簡易IRC、DFT の一点計算（[ColabMLIP TS](#colabmlip-ts)）
+- 最適化 → スキャン → 遷移状態を、インストールとモデル読み込み1回で続けて実行（[ColabMLIP Workflow](#colabmlip-workflow)）
 - 手元の構造をそのまま DFT で一点計算（[ColabDFT SPE](#colabdft-spe)）
 - 手元の構造の静電ポテンシャル（ESP）を等密度面に色付けして表示（[ColabDFT ESP](#colabdft-esp)）
 - 手元の構造の HOMO・LUMO などの分子軌道を等値面で表示（[ColabDFT MO](#colabdft-mo)）
@@ -77,9 +77,9 @@ Google Colabで開いて「すべて実行」するだけで、Metaの機械学�
 | custom の fmax | 0.05 | 収束判定で「custom」を選んだときに使用 |
 | 最大ステップ数 | 500 | |
 | 振動計算 | オフ | オンなら最適化後に虚振動の有無を確認 |
-| DFT 一点計算 | オフ | 最適化した構造で DFT のエネルギーを計算する（GPU4PySCF、密度フィッティング）。UMA の構造のままで、DFT で最適化し直すものではない |
-| 汎関数 / 基底関数 | B3LYP-D3(BJ) / def2-SVP | 既定は計算の速さを優先。ωB97M-V/def2-TZVPD が UMA（OMol25）の学習データと同じ計算レベルだが、T4 では時間がかかる |
-| DFT の時間の上限 | 60 分 | DFT 一点計算にかける時間の上限（全構造の合計）。超えたら DFT を飛ばして UMA の結果を保存する。0 なら上限なし（[DFT のメモリと時間](#dft-のメモリと時間)） |
+| DFT 一点計算 | オフ | 最適化した構造で DFT のエネルギーを計算する（GPU4PySCF、密度フィッティング）。MLIP の構造のままで、DFT で最適化し直すものではない |
+| 汎関数 / 基底関数 | B3LYP-D3(BJ) / def2-SVP | 既定は計算の速さを優先。ωB97M-V/def2-TZVPD が MLIP の学習データ（OMol25）と同じ計算レベルだが、T4 では時間がかかる |
+| DFT の時間の上限 | 60 分 | DFT 一点計算にかける時間の上限（全構造の合計）。超えたら DFT を飛ばして MLIP の結果を保存する。0 なら上限なし（[DFT のメモリと時間](#dft-のメモリと時間)） |
 
 xyzファイルは1ファイル1構造です。複数の構造が入っている場合は先頭だけを使います。サンプルは [examples/example.xyz](examples/example.xyz) と [examples/example.gjf](examples/example.gjf) にあります。
 
@@ -111,9 +111,9 @@ direct のモデルを選ぶと注意を表示します。ログ・表・Gaussia
 | `<出力名>_freq.log` | 振動数と基準振動を Gaussian の freq 出力の書式で書いたもの（振動計算オンのとき） |
 | `<出力名>_dft.csv` | DFT 一点計算のエネルギー（DFT 一点計算オンのとき） |
 
-## ColabUMA Scan
+## ColabMLIP Scan
 
-[ColabUMA_Scan.ipynb](ColabUMA_Scan.ipynb) は、結合長・角度・二面角を一定の刻みで動かしながら残りの自由度を最適化する緩和スキャンのノートです。Gaussian の `opt=modredundant` の `S` 指定に相当します。事前準備と使い方の流れは ColabUMA Opt と同じです。
+[ColabMLIP_Scan.ipynb](ColabMLIP_Scan.ipynb) は、結合長・角度・二面角を一定の刻みで動かしながら残りの自由度を最適化する緩和スキャンのノートです。Gaussian の `opt=modredundant` の `S` 指定に相当します。事前準備と使い方の流れは ColabMLIP Opt と同じです。
 
 | 項目 | 既定値 | 説明 |
 |---|---|---|
@@ -123,7 +123,7 @@ direct のモデルを選ぶと注意を表示します。ログ・表・Gaussia
 | `scan_step_size` | 10 | 刻み幅（Å または 度）。負の値で逆向き |
 | `opt_before_scan` | オン | スキャンの前に入力構造を拘束なしで最適化する |
 | `opt_after_scan` | オン | スキャンの後に拘束なしで最適化する。開始構造は、最後の点からさかのぼって最初に見つかる極小 |
-| 収束判定 | normal (0.02) | 選択肢は ColabUMA Opt と同じ。既定値だけが違う |
+| 収束判定 | normal (0.02) | 選択肢は ColabMLIP Opt と同じ。既定値だけが違う |
 
 「後の最適化」は、行き過ぎたスキャンの端から戻って極小を取るためのものです。0.1 kcal/mol 未満の小さな凹凸と未収束の点は無視します。スキャンの端でもエネルギーが下がり続けている場合や、最初の点まで戻った場合は注意を表示します。
 
@@ -138,9 +138,9 @@ direct のモデルを選ぶと注意を表示します。ログ・表・Gaussia
 | `<出力名>_postopt.xyz` / `.log` | 後の最適化の結果と経路（オンのとき） |
 | `<出力名>_log.txt` | 入力条件、ソフトのバージョン、各点と各ステップのエネルギーと fmax |
 
-## ColabUMA Conf
+## ColabMLIP Conf
 
-[ColabUMA_Conf.ipynb](ColabUMA_Conf.ipynb) は、配座探索のノートです。金属錯体に基質を置いた構造を1つ入れると、エネルギーの低い順に数個（既定は5個）の配座を出します。事前準備と使い方の流れは ColabUMA Opt と同じです。追加でインストールするソフトはありません。
+[ColabMLIP_Conf.ipynb](ColabMLIP_Conf.ipynb) は、配座探索のノートです。金属錯体に基質を置いた構造を1つ入れると、エネルギーの低い順に数個（既定は5個）の配座を出します。事前準備と使い方の流れは ColabMLIP Opt と同じです。追加でインストールするソフトはありません。
 
 1. 入力構造を最適化し、結合のつながり（どの原子どうしが結合しているか）を読み取る
 2. 高温の Langevin MD を何本か走らせ、等間隔にスナップショットを取る
@@ -159,8 +159,8 @@ direct のモデルを選ぶと注意を表示します。ログ・表・Gaussia
 | `n_refine` | 20 | 粗い最適化のあと、最後まで最適化する候補の数（最安定から 15 kcal/mol 以内のもの） |
 | `keep_coordination` | オン | 入力構造の金属まわりの結合を保つ。オフにすると金属が関わる組を見張らず、配位子や基質が金属に付いたり離れたりした構造も残る |
 | `random_seed` | 0 | MD の初速と乱数の種 |
-| 収束判定 | normal (0.02) | 最後の最適化の fmax。選択肢は ColabUMA Opt と同じ |
-| `run_dft` | オフ | 出力する配座の DFT 一点計算。項目は ColabUMA Opt と同じ |
+| 収束判定 | normal (0.02) | 最後の最適化の fmax。選択肢は ColabMLIP Opt と同じ |
+| `run_dft` | オフ | 出力する配座の DFT 一点計算。項目は ColabMLIP Opt と同じ |
 
 捨てる構造と重複の判定：
 
@@ -180,14 +180,14 @@ direct のモデルを選ぶと注意を表示します。ログ・表・Gaussia
 
 高温 MD による探索は、すべての配座を見つける保証がありません。`md_time_ps` を長くしたり `random_seed` を変えたりして、同じ最安定構造が出るか確かめてください。得られるのは入力構造と同じ結合のつながりを持つ配座なので、配位の仕方が違う異性体は、それぞれを入力にして別々に探索してください。存在比は、出力した配座の中での ΔE（電子エネルギー）だけから求めた目安です。
 
-## ColabUMA TS
+## ColabMLIP TS
 
-[ColabUMA_TS.ipynb](ColabUMA_TS.ipynb) は、反応の遷移状態（TS）を探すノートです。
+[ColabMLIP_TS.ipynb](ColabMLIP_TS.ipynb) は、反応の遷移状態（TS）を探すノートです。
 
 1. **DMF**（Direct MaxFlux 法、[PyDMF](https://github.com/shin1koda/dmf)）で、反応物と生成物をつなぐ反応経路を最適化し、経路上の最高点を TS の初期構造にする（初期経路は FB-ENM で作る）
-2. **Sella** で1次の鞍点に最適化する。最初のヘシアンは UMA の数値微分
+2. **Sella** で1次の鞍点に最適化する。最初のヘシアンは MLIP の数値微分
 3. 振動計算で虚振動が1本だけか確かめ、虚振動の向きに少しずらして両側に最適化し、反応物・生成物と結合のつながりが同じ構造に落ちるかを確かめる（簡易IRC）
-4. **DFT の一点計算**（[GPU4PySCF](https://github.com/pyscf/gpu4pyscf)、密度フィッティング）で、UMA の構造のまま反応物・TS・生成物のエネルギーを計算し、UMA と DFT の活性化エネルギーを並べる
+4. **DFT の一点計算**（[GPU4PySCF](https://github.com/pyscf/gpu4pyscf)、密度フィッティング）で、MLIP の構造のまま反応物・TS・生成物のエネルギーを計算し、MLIP と DFT の活性化エネルギーを並べる
 
 反応物と生成物は、**同じ原子が同じ順番で並んだ** 2つのファイル（xyz または gjf）で入れます。スキャンの `preopt.xyz` と `postopt.xyz` はそのまま使えます。TS の初期構造が手元にあるときは、「TSの初期構造（Sellaのみ）」を選ぶと DMF を飛ばします。
 
@@ -201,7 +201,7 @@ direct のモデルを選ぶと注意を表示します。ログ・表・Gaussia
 | `ts_exact_hessian` | オン | Sella の最初のヘシアンを数値微分で作る（力の計算 6N 回） |
 | `check_connection` | オン | 簡易IRC |
 | `run_dft` | オン | DFT の一点計算 |
-| `dft_functional` / `dft_basis` | B3LYP-D3(BJ) / def2-SVP | 既定は計算の速さを優先。ωB97M-V/def2-TZVPD が UMA（OMol25）の学習データと同じ計算レベルだが、T4 では時間がかかる |
+| `dft_functional` / `dft_basis` | B3LYP-D3(BJ) / def2-SVP | 既定は計算の速さを優先。ωB97M-V/def2-TZVPD が MLIP の学習データ（OMol25）と同じ計算レベルだが、T4 では時間がかかる |
 | `dft_time_limit` | 60 | DFT にかける時間の上限（分、反応物・TS・生成物の合計）。0 なら上限なし |
 | `gaussian_route` | `# opt=(ts,calcfc,noeigentest) freq b3lyp/def2svp empiricaldispersion=gd3bj` | ZIP に入れる Gaussian 用 gjf のルート行 |
 
@@ -216,24 +216,24 @@ direct のモデルを選ぶと注意を表示します。ログ・表・Gaussia
 | `<出力名>_irc_minus.xyz` / `_irc_plus.xyz` | 簡易IRCで落ちた構造 |
 | `<出力名>_dft.csv` | DFT 一点計算のエネルギー |
 
-見つかる TS は UMA のポテンシャル面の TS です。DFT の一点計算は UMA の構造のままなので、最終的には gjf などで DFT の TS 最適化と IRC を行ってください。初回は DMF に必要な IPOPT（cyipopt）をビルドするため、インストールに数分余分にかかります。
+見つかる TS は MLIP のポテンシャル面の TS です。DFT の一点計算は MLIP の構造のままなので、最終的には gjf などで DFT の TS 最適化と IRC を行ってください。初回は DMF に必要な IPOPT（cyipopt）をビルドするため、インストールに数分余分にかかります。
 
-## ColabUMA Workflow
+## ColabMLIP Workflow
 
-Colab ではノートごとに別のセッション（別のマシン）が割り当てられるため、ColabUMA_Opt → ColabUMA_Scan → ColabUMA_TS と別々のノートで続けると、そのたびにインストールとモデルのダウンロードをやり直すことになります。
+Colab ではノートごとに別のセッション（別のマシン）が割り当てられるため、ColabMLIP_Opt → ColabMLIP_Scan → ColabMLIP_TS と別々のノートで続けると、そのたびにインストールとモデルのダウンロードをやり直すことになります。
 
-[ColabUMA_Workflow.ipynb](ColabUMA_Workflow.ipynb) は、1つのセッションのまま **構造最適化 → スキャン → 遷移状態 → DFT一点計算** を続けて実行するノートです。前の段階の構造はメモリ上でそのまま次に渡します。
+[ColabMLIP_Workflow.ipynb](ColabMLIP_Workflow.ipynb) は、1つのセッションのまま **構造最適化 → スキャン → 遷移状態 → DFT一点計算** を続けて実行するノートです。前の段階の構造はメモリ上でそのまま次に渡します。
 
 - 最適化した構造を反応物、スキャン後の最適化構造を生成物として DMF に渡す（`ts_source` を「Sella from the scan maximum」にすると、DMF を飛ばしてスキャンの最高点から始める）
 - 途中の段階だけやり直したいときは、フォームを直してそのセルから下を実行する（**ランタイム → 以降のセルを実行**）。インストールとモデル読み込みはスキップされる
 - 結果は全段階を1つの ZIP にまとめる
 - 遷移状態の段階の後に、スキャンのエネルギー曲線に DMF の経路・TS の初期構造・Sella の TS・生成物を重ねた図を出す。横軸はそれぞれの構造でスキャンした座標を測った値
 - DFT の一点計算は既定でオフ（`run_dft` をオンにすると計算する）。時間の上限 `dft_time_limit` は TS と同じ
-- ZIP には Gaussian 用の TS の gjf（`_ts.gjf`、ルート行は `gaussian_route`）と IRC の gjf（`_irc.gjf`、ルート行は `gaussian_irc_route`）が入る。どちらも構造は UMA の TS
+- ZIP には Gaussian 用の TS の gjf（`_ts.gjf`、ルート行は `gaussian_route`）と IRC の gjf（`_irc.gjf`、ルート行は `gaussian_irc_route`）が入る。どちらも構造は MLIP の TS
 
 ## ColabDFT SPE
 
-[ColabDFT_SPE.ipynb](ColabDFT_SPE.ipynb) は、入力した構造のまま GPU4PySCF で DFT の一点計算だけを行うノートです。構造の最適化はしません。UMA を使わないので、[事前準備](#事前準備初回のみ)の Hugging Face のトークンはいりません。fairchem もインストールしません。
+[ColabDFT_SPE.ipynb](ColabDFT_SPE.ipynb) は、入力した構造のまま GPU4PySCF で DFT の一点計算だけを行うノートです。構造の最適化はしません。機械学習ポテンシャル（MLIP）を使わないので、[事前準備](#事前準備初回のみ)の Hugging Face のトークンはいりません。fairchem もインストールしません。
 
 | 項目 | 既定値 | 説明 |
 |---|---|---|
@@ -251,7 +251,7 @@ xyz に複数の構造が入っている場合は先頭だけを計算します�
 
 ## ColabDFT ESP
 
-[ColabDFT_ESP.ipynb](ColabDFT_ESP.ipynb) は、入力した構造のまま DFT の一点計算を行い、静電ポテンシャル（ESP）を等密度面に色付けして 3D 表示するノートです。赤が負、青が正です。構造の最適化はせず、UMA もトークンもいりません。電荷、多重度、汎関数、基底関数の項目は [ColabDFT SPE](#colabdft-spe) と同じです。
+[ColabDFT_ESP.ipynb](ColabDFT_ESP.ipynb) は、入力した構造のまま DFT の一点計算を行い、静電ポテンシャル（ESP）を等密度面に色付けして 3D 表示するノートです。赤が負、青が正です。構造の最適化はせず、MLIP もトークンもいりません。電荷、多重度、汎関数、基底関数の項目は [ColabDFT SPE](#colabdft-spe) と同じです。
 
 | 項目 | 既定値 | 説明 |
 |---|---|---|
@@ -270,7 +270,7 @@ xyz に複数の構造が入っている場合は先頭だけを計算します�
 
 ## ColabDFT MO
 
-[ColabDFT_MO.ipynb](ColabDFT_MO.ipynb) は、入力した構造のまま DFT の一点計算を行い、HOMO・LUMO などの分子軌道（Kohn–Sham 軌道）を正と負の等値面で 3D 表示するノートです。青が正、赤が負です（軌道の符号には意味がないので、入れ替わることがあります）。左にエネルギー準位図（占有は ↑↓）を出し、線をクリックするとその軌道を右に表示します。フォームで指定していない軌道も、クリックしたときに Colab のランタイムで計算します（ランタイムにつながっている間だけ）。HOMO・LUMO のエネルギーとギャップ、HOMO・LUMO の近くの軌道のエネルギーの表も出します。ZIP に入る cube はフォームで指定した軌道だけです。開殻では α と β の軌道をそれぞれ表示します。構造の最適化はせず、UMA もトークンもいりません。電荷、多重度、汎関数、基底関数の項目は [ColabDFT SPE](#colabdft-spe) と同じです。
+[ColabDFT_MO.ipynb](ColabDFT_MO.ipynb) は、入力した構造のまま DFT の一点計算を行い、HOMO・LUMO などの分子軌道（Kohn–Sham 軌道）を正と負の等値面で 3D 表示するノートです。青が正、赤が負です（軌道の符号には意味がないので、入れ替わることがあります）。左にエネルギー準位図（占有は ↑↓）を出し、線をクリックするとその軌道を右に表示します。フォームで指定していない軌道も、クリックしたときに Colab のランタイムで計算します（ランタイムにつながっている間だけ）。HOMO・LUMO のエネルギーとギャップ、HOMO・LUMO の近くの軌道のエネルギーの表も出します。ZIP に入る cube はフォームで指定した軌道だけです。開殻では α と β の軌道をそれぞれ表示します。構造の最適化はせず、MLIP もトークンもいりません。電荷、多重度、汎関数、基底関数の項目は [ColabDFT SPE](#colabdft-spe) と同じです。
 
 | 項目 | 既定値 | 説明 |
 |---|---|---|
@@ -289,17 +289,17 @@ xyz に複数の構造が入っている場合は先頭だけを計算します�
 
 ## DFT のメモリと時間
 
-UMA のノート（ColabUMA Opt、TS、Workflow）では、DFT の一点計算がうまくいかなくても、**DFT だけを飛ばして UMA の結果の保存まで進みます**。飛ばしたときは理由を注意として表示し、`log.txt` にも書きます。途中の構造まで終わっていれば、その分のエネルギーは `dft.csv` に入ります。
+MLIP のノート（ColabMLIP Opt、TS、Workflow）では、DFT の一点計算がうまくいかなくても、**DFT だけを飛ばして MLIP の結果の保存まで進みます**。飛ばしたときは理由を注意として表示し、`log.txt` にも書きます。途中の構造まで終わっていれば、その分のエネルギーは `dft.csv` に入ります。
 
 DFT を飛ばすのは次のときです。
 
-- **メモリが足りない見込みのとき**：計算を始める前に、密度フィッティングの3中心積分の大きさを見積もります。gpu4pyscf はこれを GPU のメモリに置き、収まらなければ CPU のメモリに置きます。CPU のメモリまで足りなくなると、Colab ではエラーにならずにランタイムごと落ちて、UMA の結果も消えます。そうなりそうなときは、計算を始めずに DFT を飛ばします
+- **メモリが足りない見込みのとき**：計算を始める前に、密度フィッティングの3中心積分の大きさを見積もります。gpu4pyscf はこれを GPU のメモリに置き、収まらなければ CPU のメモリに置きます。CPU のメモリまで足りなくなると、Colab ではエラーにならずにランタイムごと落ちて、MLIP の結果も消えます。そうなりそうなときは、計算を始めずに DFT を飛ばします
 - **計算中にメモリが足りなくなったとき**（GPU のメモリ不足のエラーなど）
 - **時間の上限を過ぎたとき**：フォームの DFT の時間の上限（`dft_time_limit`、既定 60 分、全構造の合計）を過ぎると、SCF の途中でも止めます。前の構造と同じくらいかかりそうで間に合わないときは、次の構造を始めません
 - **Colab のランタイムが切れそうなとき**：Colab の無料版は、ランタイムが最長でおよそ12時間で切れます。ランタイムが始まってから12時間の15分前までに終わらない DFT は止めます（上限を 0 にしても同じ）
 - そのほか、DFT の計算でエラーが起きたとき
 
-**メモリの注意**：メモリが足りるか怪しいときは、「Prepare the structure(s)」のセル（UMA の計算を始める前）と DFT のセルで注意を出します。3中心積分の大きさは上限の見積もりで、実際は小さい積分を省くのでこれより小さくなることが多いです。目安として、T4（GPU 15 GB、CPU 約 12 GB）では、80 原子程度の分子なら def2-SVP は GPU に収まり、def2-TZVP 以上は CPU のメモリも足りなくなる見込みで DFT を飛ばします。
+**メモリの注意**：メモリが足りるか怪しいときは、「Prepare the structure(s)」のセル（MLIP の計算を始める前）と DFT のセルで注意を出します。3中心積分の大きさは上限の見積もりで、実際は小さい積分を省くのでこれより小さくなることが多いです。目安として、T4（GPU 15 GB、CPU 約 12 GB）では、80 原子程度の分子なら def2-SVP は GPU に収まり、def2-TZVP 以上は CPU のメモリも足りなくなる見込みで DFT を飛ばします。
 
 ColabDFT SPE、ESP、MO は DFT そのものが目的なので、飛ばさずに計算します。メモリが怪しいときは注意だけ出します。
 
@@ -336,11 +336,11 @@ Colab のタイムアウトについて：
 ## 注意事項
 
 - 最適化は鞍点に収束することがあります。重要な構造は振動計算で確認してください。
-- UMAは機械学習ポテンシャルであり、DFTの代わりにはなりません。最終的なエネルギー比較はDFTで確認してください。
+- 機械学習ポテンシャル（MLIP）は DFT の代わりにはなりません。最終的なエネルギー比較はDFTで確認してください。
 - 小さな分子（数十原子以下）では、DFTを直接使う方が確実な場面が多くあります。
 - 扱える元素は H〜Bi（原子番号1〜83）です。
-- `_opt.log` は表示用に Gaussian の書式をまねたファイルで、Gaussian で計算した結果ではありません。エネルギー（Hartree）と力は UMA の値です。収束判定の閾値欄には、フォームの fmax を Hartree/Bohr に換算した値を、Gaussian の既定値と同じ比率で書いています。
-- 振動計算は UMA の力の中心差分（0.01 Å）でヘシアンを作り、並進・回転を射影で取り除いてから対角化します。絶対値が 20 cm⁻¹ 未満の虚振動は数値誤差として本数に数えません（`freq.txt` には射影前の値も載ります）。
+- `_opt.log` は表示用に Gaussian の書式をまねたファイルで、Gaussian で計算した結果ではありません。エネルギー（Hartree）と力は MLIP の値です。収束判定の閾値欄には、フォームの fmax を Hartree/Bohr に換算した値を、Gaussian の既定値と同じ比率で書いています。
+- 振動計算は MLIP の力の中心差分（0.01 Å）でヘシアンを作り、並進・回転を射影で取り除いてから対角化します。絶対値が 20 cm⁻¹ 未満の虚振動は数値誤差として本数に数えません（`freq.txt` には射影前の値も載ります）。
 
 ## 謝辞・参考にしたもの
 
@@ -355,22 +355,22 @@ ColabChem は、[ColabReaction](https://github.com/BILAB/ColabReaction)（東京
 - R. Chiba, ColabChem, Zenodo, https://doi.org/10.5281/zenodo.24035698（すべての版をまとめた DOI。版ごとの DOI は Zenodo のページにあり、v0.4.0 は 10.5281/zenodo.24960926、v0.3.0 は 10.5281/zenodo.24035699）
 - A. H. Larsen *et al.*, *J. Phys.: Condens. Matter* **29**, 273002 (2017).（ASE。すべてのノートで使います）
 
-UMA を使うノート（ColabUMA）では、次も引用してください（ColabDFT では UMA を使わないので不要です）。
+MLIP を使うノート（ColabMLIP）では、次も引用してください（MLIP を使わない ColabDFT では不要です）。
 
-- B. M. Wood *et al.*, "UMA: A Family of Universal Models for Atoms", arXiv:2506.23971 (2025).
+- B. M. Wood *et al.*, "UMA: A Family of Universal Models for Atoms", arXiv:2506.23971 (2025)（UMA を使った場合）
 - D. S. Levine *et al.*, "The Open Molecules 2025 (OMol25) Dataset, Evaluations, and Models", arXiv:2505.08762 (2025).
 - fairchem: https://github.com/facebookresearch/fairchem
 - X. Fu *et al.*, "Learning Smooth and Expressive Interatomic Potentials for Physical Property Prediction", arXiv:2502.12147 (2025)（eSEN を使った場合）
 - E. Qu *et al.*, "A recipe for scalable attention-based ML potentials: unlocking long-range accuracy with all-to-all node attention", arXiv:2603.06567 (2026)（AllScAIP を使った場合）
 
-ColabUMA TS で遷移状態探索を使った場合は、次も引用してください。
+ColabMLIP TS で遷移状態探索を使った場合は、次も引用してください。
 
 - S.-i. Koda and S. Saito, *J. Open Source Softw.* **11**, 10379 (2026).（PyDMF）
 - S.-i. Koda and S. Saito, *J. Chem. Theory Comput.* **20**, 2798–2811 (2024).（Direct MaxFlux）
 - S.-i. Koda and S. Saito, *J. Chem. Theory Comput.* **20**, 7176–7187 (2024); **21**, 3513–3522 (2025).（FB-ENM、CFB-ENM）
 - E. D. Hermes, K. Sargsyan, H. N. Najm, J. Zádor, *J. Chem. Theory Comput.* **18**, 6974–6988 (2022).（Sella）
 
-DFT の一点計算（ColabUMA Opt、TS、Workflow、ColabDFT）を使った場合は、次も引用してください。
+DFT の一点計算（ColabMLIP Opt、TS、Workflow、ColabDFT）を使った場合は、次も引用してください。
 
 - PySCF（Q. Sun *et al.*, *J. Chem. Phys.* **153**, 024109 (2020)）
 - GPU4PySCF（X. Wu *et al.*, arXiv:2404.09452 (2024)）

@@ -286,7 +286,7 @@ def gaussian_scan_log(res, job, numbers, converged_results):
     spec = res["scan"].spec
     atom_ids = [i + 1 for i in spec.idx]
     name = f"{spec.code}1"
-    out = gaussian.header(job, numbers, "opt=modredundant", converged_results[0]["hist"]["frames"][0], "ColabUMA Scan")
+    out = gaussian.header(job, numbers, "opt=modredundant", converged_results[0]["hist"]["frames"][0], "ColabMLIP Scan")
     out += [" The following ModRedundant input section has been read:",
             f" {spec.code.replace('R', 'B')}" + "".join(f"{i:8d}" for i in atom_ids) + f" S{spec.n_steps:4d}{spec.step_size:7.3f}",
             " ",
@@ -301,7 +301,8 @@ def gaussian_scan_log(res, job, numbers, converged_results):
             f" Number of optimizations in scan={len(converged_results):4d}",
             " "]
     for n, r in enumerate(converged_results, 1):
-        out += gaussian.steps(r, numbers, f" on scan point{n:6d} out of{len(converged_results):6d}", last_only=True)
+        out += gaussian.steps(r, numbers, f" on scan point{n:6d} out of{len(converged_results):6d}", last_only=True,
+                               label=gaussian.model_family(job.model_name))
     # 各点のまとめ（5列ずつ）。エネルギーは整数部を見出しに出して差分で書く
     eh = gaussian.EV_PER_HARTREE
     base = float(int(min(r["energy"] for r in converged_results) / eh))
@@ -319,7 +320,7 @@ def gaussian_scan_log(res, job, numbers, converged_results):
 def overlay_plot(res, dmf_res=None, points=()):
     """スキャンの図に、DMF の経路と構造（TS など）を重ねて描く。Workflow 用。
 
-    横軸はどの構造でもスキャンした座標を測った値、縦軸はスキャンの最安定点を基準にした UMA のエネルギー。
+    横軸はどの構造でもスキャンした座標を測った値、縦軸はスキャンの最安定点を基準にした MLIP のエネルギー。
     points は [(凡例の名前, atoms, エネルギー eV, matplotlib の書式 dict), ...]。
     """
     import matplotlib.pyplot as plt
@@ -481,7 +482,7 @@ def report(res, job, atoms0):
                                             f"{tag} {spec.definition}={r['value']:.4f} "
                                             f"energy_eV={r['energy']:.8f} energy_Ha={r['energy'] / eh:.10f} "
                                             f"fmax={r['fmax']:.5f} converged={r['converged']}")
-            files[f"{tag}.log"] = gaussian.opt_log(r, job, atoms0.numbers, program="ColabUMA Scan")
+            files[f"{tag}.log"] = gaussian.opt_log(r, job, atoms0.numbers, program="ColabMLIP Scan")
 
     log = ["[Scan settings]",
            f"Scan coordinate: {spec.name} {spec.atoms_label}",

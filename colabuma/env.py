@@ -1,7 +1,7 @@
 """GPUとトークンの確認、ライブラリのインストール、Hugging Faceの認証、モデル読み込み。
 
 モデルはこのモジュールの中に覚えておくので、同じセッションでノートのセルを何度実行しても
-読み込みは1回で済む（ColabUMA_Workflow で Opt → Scan → TS と続けるときも同じ）。
+読み込みは1回で済む（ColabMLIP_Workflow で Opt → Scan → TS と続けるときも同じ）。
 """
 import gc
 import os
@@ -16,7 +16,7 @@ FAIRCHEM_VERSION = "2.25.0"
 
 # 追加の機能ごとに必要なもの。apt はシステムのライブラリ、pip は (配布名, 指定) の組
 EXTRAS = {
-    # fairchem が一緒に入れるもの。UMA を使わない ColabDFT では別に入れる
+    # fairchem が一緒に入れるもの。MLIP を使わない ColabDFT では別に入れる
     "structure": {"apt": [], "pip": [("ase", "ase"), ("py3Dmol", "py3Dmol")]},
     # 描いた構造（JSME）から 3D の座標を作る。「描く」を選んだときだけ入れる
     "draw": {"apt": [], "pip": [("rdkit", "rdkit")]},
@@ -69,8 +69,8 @@ def model_family(model_name):
 
 
 def mlp_label():
-    """読み込んだモデルの種類（UMA / eSEN / AllScAIP）。表やログの見出しに使う。まだ読み込んでいなければ UMA。"""
-    return model_family(_model["key"][0]) if _model["key"] else "UMA"
+    """読み込んだモデルの種類（UMA / eSEN / AllScAIP）。表やログの見出しに使う。まだ読み込んでいなければ MLIP。"""
+    return model_family(_model["key"][0]) if _model["key"] else "MLIP"
 
 
 def check_model(model_name):
@@ -227,7 +227,7 @@ def setup(extras=(), model_name="uma-s-1p1"):
 
 
 def setup_dft(drawing=False):
-    """UMA を使わない DFT だけのインストール。fairchem も Hugging Face の認証もいらない。DEVICE を返す。
+    """MLIP を使わない DFT だけのインストール。fairchem も Hugging Face の認証もいらない。DEVICE を返す。
     drawing なら、描いた構造を 3D にする RDKit も入れる。"""
     global DEVICE
     for name in ("structure", "dft") + (("draw",) if drawing else ()):

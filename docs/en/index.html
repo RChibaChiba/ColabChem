@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ColabChem</title>
-<meta name="description" content="Google Colab notebooks for geometry optimization, relaxed scans and transition state searches with UMA, and DFT single points with views of the electrostatic potential and molecular orbitals, all from a form.">
+<meta name="description" content="Google Colab notebooks for geometry optimization, relaxed scans and transition state searches with machine learning potentials, and DFT single points with views of the electrostatic potential and molecular orbitals, all from a form.">
 <link rel="alternate" hreflang="ja" href="https://rchibachiba.github.io/ColabChem/">
 <link rel="alternate" hreflang="en" href="https://rchibachiba.github.io/ColabChem/en/">
 <style>
@@ -139,67 +139,67 @@ footer p { margin: 0 0 6px; }
       </details>
     </div>
     <h1>ColabChem</h1>
-    <p>Open a notebook in Google Colab, choose "Run all" and pick a structure file. Geometry optimization, relaxed scans and transition state searches with Meta's machine learning potential UMA, plus DFT single points with views of the electrostatic potential and molecular orbitals (HOMO, LUMO).</p>
+    <p>Open a notebook in Google Colab, choose "Run all" and pick a structure file. Geometry optimization, relaxed scans and transition state searches with Meta's machine learning potentials (MLIPs: UMA, eSEN and AllScAIP), plus DFT single points with views of the electrostatic potential and molecular orbitals (HOMO, LUMO).</p>
   </header>
 
   <main>
     <section aria-labelledby="notebooks">
-      <h2 id="notebooks">ColabUMA: notebooks that use UMA</h2>
+      <h2 id="notebooks">ColabMLIP: notebooks that use an MLIP</h2>
       <div class="cards">
         <article class="card">
-          <h3>ColabUMA Opt</h3>
+          <h3>ColabMLIP Opt</h3>
           <p>Geometry optimization, with a vibrational analysis and a DFT single point at the optimized structure.</p>
           <dl>
             <dt>Input</dt><dd>One xyz or gjf file</dd>
             <dt>Main output</dt><dd>Optimized structure, path and vibrations that open in GaussView, DFT energy</dd>
           </dl>
-          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Opt_en.ipynb" aria-label="Open ColabUMA Opt in Colab">Open in Colab</a>
+          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Opt_en.ipynb" aria-label="Open ColabMLIP Opt in Colab">Open in Colab</a>
         </article>
 
         <article class="card">
-          <h3>ColabUMA Scan</h3>
+          <h3>ColabMLIP Scan</h3>
           <p>Relaxed scan of a bond length, angle or dihedral. Corresponds to the <code>S</code> entry of Gaussian's <code>opt=modredundant</code>.</p>
           <dl>
             <dt>Input</dt><dd>One xyz or gjf file</dd>
             <dt>Main output</dt><dd>Energy at each point (CSV) and structures, optimized structures before and after the scan</dd>
           </dl>
-          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Scan_en.ipynb" aria-label="Open ColabUMA Scan in Colab">Open in Colab</a>
+          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Scan_en.ipynb" aria-label="Open ColabMLIP Scan in Colab">Open in Colab</a>
         </article>
 
         <article class="card">
-          <h3>ColabUMA Conf</h3>
+          <h3>ColabMLIP Conf</h3>
           <p>Conformer search. Optimizes structures collected by high-temperature MD, removes duplicates and reports the few lowest in energy. Works for a metal complex with a substrate.</p>
           <dl>
             <dt>Input</dt><dd>One xyz or gjf file (the complex with the substrate placed on it)</dd>
             <dt>Main output</dt><dd>The lowest conformers (5 by default) with ΔE, DFT energies</dd>
           </dl>
-          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Conf_en.ipynb" aria-label="Open ColabUMA Conf in Colab">Open in Colab</a>
+          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Conf_en.ipynb" aria-label="Open ColabMLIP Conf in Colab">Open in Colab</a>
         </article>
 
         <article class="card">
-          <h3>ColabUMA TS</h3>
+          <h3>ColabMLIP TS</h3>
           <p>Transition state search. DMF finds a path, Sella refines the TS, then the imaginary frequency, a simple IRC check and DFT single points.</p>
           <dl>
             <dt>Input</dt><dd>Reactant and product with the same atom order, or an initial TS guess</dd>
             <dt>Main output</dt><dd>TS structure, imaginary frequency, reaction path, gjf for Gaussian, activation energies</dd>
           </dl>
-          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_TS_en.ipynb" aria-label="Open ColabUMA TS in Colab">Open in Colab</a>
+          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_TS_en.ipynb" aria-label="Open ColabMLIP TS in Colab">Open in Colab</a>
         </article>
 
         <article class="card">
-          <h3>ColabUMA Workflow</h3>
+          <h3>ColabMLIP Workflow</h3>
           <p>Optimization → scan → transition state → DFT single point in one session, with a single install and model load.</p>
           <dl>
             <dt>Input</dt><dd>One xyz or gjf file</dd>
             <dt>Main output</dt><dd>One ZIP with the results of every stage</dd>
           </dl>
-          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Workflow_en.ipynb" aria-label="Open ColabUMA Workflow in Colab">Open in Colab</a>
+          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Workflow_en.ipynb" aria-label="Open ColabMLIP Workflow in Colab">Open in Colab</a>
         </article>
       </div>
     </section>
 
     <section aria-labelledby="notebooks-dft">
-      <h2 id="notebooks-dft">ColabDFT: notebooks without UMA</h2>
+      <h2 id="notebooks-dft">ColabDFT: notebooks without an MLIP</h2>
       <div class="cards">
         <article class="card">
           <div><span class="tag">No token needed</span></div>
@@ -256,7 +256,7 @@ footer p { margin: 0 0 6px; }
 
     <section aria-labelledby="models">
       <h2 id="models">Choosing a model (potential)</h2>
-      <p>Besides UMA, the ColabUMA notebooks can use eSEN and AllScAIP. If you are not sure, the default <code>uma-s-1p1</code> is enough.</p>
+      <p>Besides UMA, the ColabMLIP notebooks can use eSEN and AllScAIP. If you are not sure, the default <code>uma-s-1p1</code> is enough.</p>
       <div class="table-scroll">
         <table>
           <thead><tr><th scope="col">When</th><th scope="col">Model</th></tr></thead>
@@ -292,10 +292,10 @@ footer p { margin: 0 0 6px; }
     <section aria-labelledby="notes">
       <h2 id="notes">Notes</h2>
       <ul>
-        <li>UMA is a machine learning potential, not a replacement for DFT. Check final energy comparisons with DFT.</li>
+        <li>A machine learning potential (MLIP) is not a replacement for DFT. Check final energy comparisons with DFT.</li>
         <li>An optimization can converge to a saddle point. Check important structures with a vibrational analysis.</li>
-        <li>The TS notebook finds a TS on the UMA potential energy surface. Finish with a TS optimization and IRC at the DFT level.</li>
-        <li>Supported elements are H–Bi in the UMA notebooks and H–Rn in ColabDFT. Periodic systems are not supported.</li>
+        <li>The TS notebook finds a TS on the MLIP potential energy surface. Finish with a TS optimization and IRC at the DFT level.</li>
+        <li>Supported elements are H–Bi in the MLIP notebooks and H–Rn in ColabDFT. Periodic systems are not supported.</li>
       </ul>
     </section>
     <section class="cite" aria-labelledby="cite">
