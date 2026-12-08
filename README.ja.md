@@ -44,7 +44,7 @@ Google Colabで開いて「すべて実行」するだけで、Metaの機械学�
 モデルの重み [facebook/UMA](https://huggingface.co/facebook/UMA) はアクセス申請が必要です。
 
 1. [Hugging Face](https://huggingface.co/join) のアカウントを作る
-2. [facebook/UMA](https://huggingface.co/facebook/UMA) のページでアクセスを申請し、FAIR Chemistry License v1 に同意する（承認されるまで待つ）。eSEN のモデルを使うときは [facebook/OMol25](https://huggingface.co/facebook/OMol25) でも同じように申請する
+2. [facebook/UMA](https://huggingface.co/facebook/UMA) のページでアクセスを申請し、FAIR Chemistry License v1 に同意する（承認されるまで待つ）。eSEN や AllScAIP のモデルを使うときは [facebook/OMol25](https://huggingface.co/facebook/OMol25) でも同じように申請する
 3. [Access Tokens](https://huggingface.co/settings/tokens) で **Read** 権限のトークンを作る
 4. Colabでノートを開き、左サイドバーの🔑（シークレット）に名前 `HF_TOKEN`、値にトークンを登録して「ノートブックからのアクセス」をオンにする
 
@@ -70,7 +70,7 @@ Google Colabで開いて「すべて実行」するだけで、Metaの機械学�
 | 出力名 | `result` | 出力ファイル名の接頭辞 |
 | 電荷 | 0 | 分子全体の電荷 |
 | スピン多重度 | 1 | 2S+1。電子数と偶奇が合わなければエラー |
-| モデル | uma-s-1p1 | UMA：uma-s-1p1 / uma-s-1p2 / uma-m-1p1。OMol25 で学習した eSEN：esen-sm-conserving-all-omol / esen-sm-direct-all-omol / esen-md-direct-all-omol（下の説明を参照） |
+| モデル | uma-s-1p1 | UMA：uma-s-1p1 / uma-s-1p2 / uma-s-1p2p1 / uma-m-1p1。OMol25 だけで学習したモデル：eSEN esen-sm-conserving-all-omol / esen-sm-direct-all-omol / esen-md-direct-all-omol、AllScAIP allscaip-md-conserving-all-omol / allscaip-md-direct-all-omol（下の説明を参照） |
 | タスク | omol | v1は分子用のomolのみ |
 | 最適化アルゴリズム | LBFGS | LBFGS / BFGS / FIRE（ASE） |
 | 収束判定 | loose (0.05) | fmax（eV/Å）。loose 0.05 / normal 0.02（Gaussian の既定と同程度）/ tight 0.001（Gaussian の opt=tight と同程度）/ custom |
@@ -85,15 +85,17 @@ xyzファイルは1ファイル1構造です。複数の構造が入っている
 
 Gaussianの入力ファイル（拡張子 .gjf / .com / .gjc）からは**構造だけ**を読み込みます。ルートセクション（計算方法・基底関数など）は無視し、電荷と多重度はフォームの値を使います（gjfの値と違うときは注意を表示します）。デカルト座標のほか、GaussViewが書く原子タイプ付きの行（`C-CA--0.1`）や凍結フラグ、フラグメント指定、Z-matrix にも対応しています。`--Link1--` がある場合は最初のジョブの構造を使います。
 
-### モデル（UMA と eSEN）
+### モデル（UMA・eSEN・AllScAIP）
 
-どのノートでも、UMA のほかに、Meta が同じ OMol25 のデータ（ωB97M-V/def2-TZVPD）で学習した eSEN のモデルを選べます。扱える元素（H〜Bi）は同じで、電荷と多重度も同じようにフォームの値を使います。重みは [facebook/OMol25](https://huggingface.co/facebook/OMol25) にあり、別にアクセス申請が要ります（トークンは同じものを使えます）。
+どのノートでも、UMA のほかに、同じ OMol25 のデータ（ωB97M-V/def2-TZVPD）で学習した eSEN と AllScAIP のモデルを選べます。eSEN は UMA の土台になっている構造です。AllScAIP は全原子どうしの attention を持ち、長距離の相互作用（電荷の分離、イオン対、大きく柔らかい分子）に強い代わりに、原子数が多いと重くなります。扱える元素（H〜Bi）は同じで、電荷と多重度も同じようにフォームの値を使います。重みは [facebook/OMol25](https://huggingface.co/facebook/OMol25) にあり、別にアクセス申請が要ります（トークンは同じものを使えます）。
 
 | モデル | 力 | 使いどころ |
 |---|---|---|
 | esen-sm-conserving-all-omol | エネルギーの勾配（conserving） | eSEN ならこれがおすすめ。MD（Conf）・振動計算・TS 探索にも使える |
 | esen-sm-direct-all-omol | 直接予測 | 速い。最適化には使えるが、力がエネルギーの厳密な勾配ではないので、MD やヘシアンは信頼性が下がる |
 | esen-md-direct-all-omol | 直接予測 | 大きめの direct モデル |
+| allscaip-md-conserving-all-omol | エネルギーの勾配（conserving） | AllScAIP ならこれがおすすめ。MD・振動計算・TS 探索にも使える |
+| allscaip-md-direct-all-omol | 直接予測 | 速い。注意点は eSEN の direct モデルと同じ |
 
 direct のモデルを選ぶと注意を表示します。ログ・表・Gaussian 形式の出力には、使ったモデルの名前が入ります。
 
@@ -359,6 +361,7 @@ UMA を使うノート（ColabUMA）では、次も引用してください（Co
 - D. S. Levine *et al.*, "The Open Molecules 2025 (OMol25) Dataset, Evaluations, and Models", arXiv:2505.08762 (2025).
 - fairchem: https://github.com/facebookresearch/fairchem
 - X. Fu *et al.*, "Learning Smooth and Expressive Interatomic Potentials for Physical Property Prediction", arXiv:2502.12147 (2025)（eSEN を使った場合）
+- E. Qu *et al.*, "A recipe for scalable attention-based ML potentials: unlocking long-range accuracy with all-to-all node attention", arXiv:2603.06567 (2026)（AllScAIP を使った場合）
 
 ColabUMA TS で遷移状態探索を使った場合は、次も引用してください。
 
@@ -377,7 +380,7 @@ ColabChem の開発には AI コーディング支援（Claude Code）を使い�
 ## ライセンス
 
 - ノートと共通コード（`colabuma/`）：[MIT License](LICENSE)
-- UMA と eSEN のモデル重み：FAIR Chemistry License v1（[facebook/UMA](https://huggingface.co/facebook/UMA)、[facebook/OMol25](https://huggingface.co/facebook/OMol25)）に従います。重みはこのリポジトリには含まれず、Hugging Face で各自がライセンスに同意してからダウンロードします
+- UMA・eSEN・AllScAIP のモデル重み：FAIR Chemistry License v1（[facebook/UMA](https://huggingface.co/facebook/UMA)、[facebook/OMol25](https://huggingface.co/facebook/OMol25)）に従います。重みはこのリポジトリには含まれず、Hugging Face で各自がライセンスに同意してからダウンロードします
 
 ### 実行時にインストールするソフトウェア
 

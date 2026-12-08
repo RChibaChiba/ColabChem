@@ -40,11 +40,14 @@ EXTRAS = {
     },
 }
 
-# フォームで選べるモデル。UMA は facebook/UMA、OMol25 で学習した eSEN は facebook/OMol25 から重みを取る
-# （Hugging Face でそれぞれ別にアクセス申請が要る）
-UMA_MODELS = ("uma-s-1p1", "uma-s-1p2", "uma-m-1p1")
+# フォームで選べるモデル。UMA は facebook/UMA、OMol25 だけで学習した eSEN と AllScAIP は facebook/OMol25 から
+# 重みを取る（Hugging Face でそれぞれ別にアクセス申請が要る）
+UMA_MODELS = ("uma-s-1p1", "uma-s-1p2", "uma-s-1p2p1", "uma-m-1p1")
 ESEN_MODELS = ("esen-sm-conserving-all-omol", "esen-sm-direct-all-omol", "esen-md-direct-all-omol")
-MODELS = UMA_MODELS + ESEN_MODELS
+ALLSCAIP_MODELS = ("allscaip-md-conserving-all-omol", "allscaip-md-direct-all-omol")
+MODELS = UMA_MODELS + ESEN_MODELS + ALLSCAIP_MODELS
+# direct のモデルを選んだときに勧める、同じ系統の conserving のモデル
+_CONSERVING = {"esen": "esen-sm-conserving-all-omol", "allscaip": "allscaip-md-conserving-all-omol"}
 
 DEVICE = None
 _auth_ok = set()  # アクセスを確かめた Hugging Face のリポジトリ
@@ -53,16 +56,20 @@ _model = {"key": None, "predictor": None}
 
 def model_repo(model_name):
     """モデルの重みがある Hugging Face のリポジトリ。"""
-    return "facebook/OMol25" if model_name.startswith("esen-") else "facebook/UMA"
+    return "facebook/UMA" if model_name.startswith("uma-") else "facebook/OMol25"
 
 
 def model_family(model_name):
-    """表示用のモデルの種類（UMA / eSEN）。"""
-    return "eSEN" if model_name.startswith("esen-") else "UMA"
+    """表示用のモデルの種類（UMA / eSEN / AllScAIP）。"""
+    if model_name.startswith("esen-"):
+        return "eSEN"
+    if model_name.startswith("allscaip-"):
+        return "AllScAIP"
+    return "UMA"
 
 
 def mlp_label():
-    """読み込んだモデルの種類（UMA / eSEN）。表やログの見出しに使う。まだ読み込んでいなければ UMA。"""
+    """読み込んだモデルの種類（UMA / eSEN / AllScAIP）。表やログの見出しに使う。まだ読み込んでいなければ UMA。"""
     return model_family(_model["key"][0]) if _model["key"] else "UMA"
 
 
@@ -72,9 +79,10 @@ def check_model(model_name):
         raise ColabUMAError(f"The model \"{model_name}\" is not supported.", f"Choose one of {', '.join(MODELS)}.",
                             ja=f"モデル「{model_name}」には対応していません。",
                             ja_hint=f"{', '.join(MODELS)} のどれかを選んでください。")
-    if model_name.startswith("esen-") and "-direct-" in model_name:
+    if "-direct-" in model_name:
+        safer = _CONSERVING[model_name.split("-")[0]]
         warn(f"{model_name} predicts forces directly, so they are not exact gradients of the energy.",
-             "Optimizations usually work, but for MD, frequencies and TS searches esen-sm-conserving-all-omol is safer.")
+             f"Optimizations usually work, but for MD, frequencies and TS searches {safer} is safer.")
 
 
 def _no_access_error(repo):
@@ -270,7 +278,7 @@ def _check_hf_access(repo="facebook/UMA"):
 
 
 def load_calculator(model_name, task_name):
-    """UMA / eSEN の ASE calculator を返す。同じモデルなら読み込みは1回だけ。"""
+    """UMA / eSEN / AllScAIP の ASE calculator を返す。同じモデルなら読み込みは1回だけ。"""
     import torch
     from fairchem.core import FAIRChemCalculator, pretrained_mlip
     from huggingface_hub.utils import GatedRepoError, HfHubHTTPError
