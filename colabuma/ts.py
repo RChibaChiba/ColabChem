@@ -2,7 +2,7 @@
 
 流れ:
   1. 反応物と生成物（原子の順番が同じもの）から、DMF で反応経路を最適化し、経路上の最高点を TS の初期構造にする
-  2. Sella（order=1）で1次の鞍点に最適化する。最初のヘシアンは UMA の数値微分で作る
+  2. Sella（order=1）で1次の鞍点に最適化する。最初のヘシアンは MLIP の数値微分で作る
   3. 振動計算で虚振動が1本だけか確かめる
   4. 虚振動の向きに少しずらして両側に最適化し、反応物と生成物につながっているか確かめる（簡易IRC）
 """
@@ -247,7 +247,7 @@ def connect(ts_atoms, vib, calc, job, reactant=None, product=None, shift=0.15):
 
 # --- 結果の表示 ---
 def report(job, reactant=None, product=None, dmf_res=None, ts_res=None, vib=None, conn=None, endpoints=None):
-    """表示と出力ファイル。(files, log, rows) を返す。rows は [(名前, UMAのエネルギー eV), ...]（DFTとの比較用）。
+    """表示と出力ファイル。(files, log, rows) を返す。rows は [(名前, MLIPのエネルギー eV), ...]（DFTとの比較用）。
 
     endpoints は端点の結果 {"reactant": r, "product": r}（r は "atoms" と "energy" を持つ dict）。
     """
@@ -292,7 +292,7 @@ def report(job, reactant=None, product=None, dmf_res=None, ts_res=None, vib=None
         show_animation(path_xyz, interval=120)
         files["dmf_path.xyz"] = path_xyz
         files["dmf_path.log"] = gaussian.path_log(dmf_res["frames"], e, dmf_res["forces"], job, numbers,
-                                                  program="ColabUMA TS (DMF path)")
+                                                  program="ColabMLIP TS (DMF path)")
         files["dmf_init.xyz"] = "".join(xyz_block(symbols, pos, f"FB-ENM initial path image={i}")
                                         for i, pos in enumerate(dmf_res["init_frames"]))
         files["ts_guess.xyz"] = xyz_block(symbols, dmf_res["ts_guess"].positions, f"DMF TS guess t={dmf_res['t_max']:.4f}")
@@ -310,7 +310,7 @@ def report(job, reactant=None, product=None, dmf_res=None, ts_res=None, vib=None
         cmt = (f"TS energy_eV={ts_res['energy']:.8f} energy_Ha={ts_res['energy'] / eh:.10f} fmax={ts_res['fmax']:.5f} "
                f"converged={ts_res['converged']} model={job.model_name} charge={job.charge} multiplicity={job.multiplicity}")
         files["ts.xyz"] = xyz_block(symbols, ts.positions, cmt)
-        files["ts_opt.log"] = gaussian.opt_log(ts_res, job, numbers, saddle=True, program="ColabUMA TS",
+        files["ts_opt.log"] = gaussian.opt_log(ts_res, job, numbers, saddle=True, program="ColabMLIP TS",
                                                method=f"{job.model_name}/{job.task_name} Sella")
         print("TS structure:")
         show_structure(files["ts.xyz"])
@@ -328,7 +328,7 @@ def report(job, reactant=None, product=None, dmf_res=None, ts_res=None, vib=None
             show_mode(ts_res["atoms"], vib["modes"][0])
         files["ts_freq.txt"] = opt.freq_text(vib)
         files["ts_freq.log"] = gaussian.freq_log(ts_res["atoms"], ts_res["energy"], ts_res["hist"]["forces"][-1], vib, job,
-                                                 program="ColabUMA TS")
+                                                 program="ColabMLIP TS")
         log += ["[TS vibrational analysis]", f"Imaginary frequencies: {vib['n_imag']}",
                 f"Lowest frequencies: {', '.join(f'{v:.1f}' for v in vib['freqs'][:3])} cm^-1", ""]
     if conn is not None:
@@ -379,12 +379,12 @@ def report(job, reactant=None, product=None, dmf_res=None, ts_res=None, vib=None
                                             f"{tag} energy_eV={r['energy']:.8f} energy_Ha={r['energy'] / eh:.10f} "
                                             f"converged={r.get('converged')}")
             if r.get("hist"):
-                files[f"{tag}_opt.log"] = gaussian.opt_log(r, job, numbers, program="ColabUMA TS")
+                files[f"{tag}_opt.log"] = gaussian.opt_log(r, job, numbers, program="ColabMLIP TS")
     return files, log, rows
 
 
 def side_structures(endpoints=None, conn=None):
-    """TS の両側の構造 [(名前, atoms, UMAのエネルギー), (名前, atoms, エネルギー)]。なければ None。"""
+    """TS の両側の構造 [(名前, atoms, MLIPのエネルギー), (名前, atoms, エネルギー)]。なければ None。"""
     if endpoints:
         return [("Reactant", endpoints["reactant"]["atoms"], endpoints["reactant"]["energy"]),
                 ("Product", endpoints["product"]["atoms"], endpoints["product"]["energy"])]

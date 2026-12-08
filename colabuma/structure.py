@@ -290,7 +290,7 @@ def prepare(atoms, charge, multiplicity, uma=True):
     atoms.set_pbc(False)
     atoms.set_cell(np.zeros((3, 3)))
     atoms.info = {}
-    if uma:  # UMA を使わないときの元素の範囲は dft.run で確かめる
+    if uma:  # MLIP を使わないときの元素の範囲は dft.run で確かめる
         check_elements(atoms.numbers)
     check_charge_multiplicity(atoms.numbers, charge, multiplicity)
     atoms.info.update({"charge": int(charge), "spin": int(multiplicity)})

@@ -22,7 +22,7 @@ def _symbol(z):
     return chemical_symbols[z]
 
 
-def header(job, numbers, route, first, program="ColabUMA", method=None):
+def header(job, numbers, route, first, program="ColabMLIP", method=None):
     method = method or f"{job.model_name}/{job.task_name} {job.optimizer_name}"
     return [
         " Entering Gaussian System, Link 0=g16",
@@ -33,7 +33,7 @@ def header(job, numbers, route, first, program="ColabUMA", method=None):
         f"({job.model_name}, task={job.task_name}).",
         " ******************************************",
         " ---------------------------------------------",
-        f" #p {route} external='ColabUMA {method}'",
+        f" #p {route} external='ColabMLIP {method}'",
         " ---------------------------------------------",
         " ---------------",
         f" {job.out_prefix}",
@@ -51,7 +51,7 @@ def orientation(numbers, pos, title="Input orientation:"):
     return out + [DASH69]
 
 
-def scf_done(e_ev, label="UMA"):
+def scf_done(e_ev, label="MLIP"):
     return [f" SCF Done:  E({label}) = {e_ev / EV_PER_HARTREE:17.9f}     A.U. after    1 cycles"]
 
 
@@ -64,7 +64,7 @@ def forces_block(numbers, f_ev):
     return out, fa
 
 
-def steps(r, numbers, step_suffix="", last_only=False, saddle=False):
+def steps(r, numbers, step_suffix="", last_only=False, saddle=False, label="MLIP"):
     """1回の最適化のステップを Gaussian の opt 出力と同じ順序で書く。last_only なら最終ステップだけ。"""
     t = r["fmax_target"] * BOHR / EV_PER_HARTREE
     thresholds = (t, t * 2 / 3, t * 4, t * 8 / 3)  # Gaussian の既定値と同じ比率
@@ -75,7 +75,7 @@ def steps(r, numbers, step_suffix="", last_only=False, saddle=False):
     for i, (pos, e, f) in enumerate(zip(h["frames"], h["energy"], h["forces"])):
         if last_only and i < n_frames - 1:
             continue
-        out += orientation(numbers, pos) + scf_done(e)
+        out += orientation(numbers, pos) + scf_done(e, label)
         fb, fa = forces_block(numbers, f)
         out += fb
         out += [GRAD, " Berny optimization.",
@@ -104,10 +104,10 @@ def end(normal=True):
     return [" Error termination request processed by link 9999."]
 
 
-def opt_log(r, job, numbers, saddle=False, program="ColabUMA", method=None):
+def opt_log(r, job, numbers, saddle=False, program="ColabMLIP", method=None):
     route = "opt=(ts,calcfc,noeigentest)" if saddle else "opt"
     out = header(job, numbers, route, r["hist"]["frames"][0], program, method)
-    out += steps(r, numbers, saddle=saddle) + end(r["converged"])
+    out += steps(r, numbers, saddle=saddle, label=model_family(job.model_name)) + end(r["converged"])
     return "\n".join(out) + "\n"
 
 
@@ -139,7 +139,7 @@ def freq_section(vib, numbers):
     return out
 
 
-def freq_log(atoms, energy, forces, vib, job, program="ColabUMA"):
+def freq_log(atoms, energy, forces, vib, job, program="ColabMLIP"):
     """振動数と基準振動を、Gaussian の freq ジョブの出力と同じ並びで書く（GaussView の Results → Vibrations 用）。
 
     構造 → SCF Done → Low frequencies → 基準振動 → Thermochemistry の見出し → 力、の順。
@@ -151,7 +151,7 @@ def freq_log(atoms, energy, forces, vib, job, program="ColabUMA"):
     out += [f" NAtoms= {n:6d} NQM=   {n:6d} NQMF=       0 NMMI=      0 NMMIF=      0"]
     out += orientation(numbers, atoms.positions)
     out += orientation(numbers, atoms.positions, "Standard orientation:")
-    out += scf_done(energy)
+    out += scf_done(energy, model_family(job.model_name))
     low = list(vib["all"])  # 並進・回転を射影する前の全モード（小さい順）
     out += [" Full mass-weighted force constant matrix:",
             " Low frequencies ---" + "".join(_fixed(v, 10, 4) for v in low[:6])]
@@ -170,7 +170,7 @@ def freq_log(atoms, energy, forces, vib, job, program="ColabUMA"):
     return "\n".join(out) + "\n"
 
 
-def path_log(frames, energies, forces, job, numbers, title_route="opt", program="ColabUMA"):
+def path_log(frames, energies, forces, job, numbers, title_route="opt", program="ColabMLIP"):
     """経路（DMFの反応経路など）を、各点を1ステップとする opt 出力の書式で書く。
 
     GaussView で開くと、経路のアニメーションとエネルギーのグラフ（横軸は点の番号）が見られる。
@@ -178,7 +178,7 @@ def path_log(frames, energies, forces, job, numbers, title_route="opt", program=
     r = {"hist": {"frames": list(frames), "energy": list(energies), "forces": list(forces)},
          "converged": True, "fmax_target": 0.0, "max_steps": len(frames)}
     out = header(job, numbers, title_route, frames[0], program)
-    out += steps(r, numbers) + end(True)
+    out += steps(r, numbers, label=model_family(job.model_name)) + end(True)
     return "\n".join(out) + "\n"
 
 

@@ -6,16 +6,16 @@
 
 | Notebook | What it does | Open |
 |---|---|---|
-| ColabUMA Opt | Geometry optimization → DFT single point | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Opt_en.ipynb) |
-| ColabUMA Scan | Relaxed scan (bond length, angle, dihedral) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Scan_en.ipynb) |
-| ColabUMA Conf | Conformer search (high-temperature MD → optimization → the few lowest structures), for example a metal complex with a substrate | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Conf_en.ipynb) |
-| ColabUMA TS | Transition state search (DMF → Sella → DFT single point) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_TS_en.ipynb) |
-| ColabUMA Workflow | Optimization → scan → transition state in one session | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabUMA_Workflow_en.ipynb) |
-| ColabDFT SPE | DFT single point only (no UMA, no token needed) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_SPE_en.ipynb) |
-| ColabDFT ESP | DFT single point and 3D view of the electrostatic potential (ESP) (no UMA, no token needed) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_ESP_en.ipynb) |
-| ColabDFT MO | DFT single point and 3D view of molecular orbitals such as HOMO and LUMO (no UMA, no token needed) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_MO_en.ipynb) |
+| ColabMLIP Opt | Geometry optimization → DFT single point | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Opt_en.ipynb) |
+| ColabMLIP Scan | Relaxed scan (bond length, angle, dihedral) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Scan_en.ipynb) |
+| ColabMLIP Conf | Conformer search (high-temperature MD → optimization → the few lowest structures), for example a metal complex with a substrate | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Conf_en.ipynb) |
+| ColabMLIP TS | Transition state search (DMF → Sella → DFT single point) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_TS_en.ipynb) |
+| ColabMLIP Workflow | Optimization → scan → transition state in one session | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabMLIP_Workflow_en.ipynb) |
+| ColabDFT SPE | DFT single point only (no MLIP, no token needed) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_SPE_en.ipynb) |
+| ColabDFT ESP | DFT single point and 3D view of the electrostatic potential (ESP) (no MLIP, no token needed) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_ESP_en.ipynb) |
+| ColabDFT MO | DFT single point and 3D view of molecular orbitals such as HOMO and LUMO (no MLIP, no token needed) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_MO_en.ipynb) |
 
-Google Colab notebooks for geometry optimization, relaxed scans and transition state searches of molecules with Meta's machine learning potential **UMA**. Open a notebook in Colab and choose "Run all". You only need a structure (xyz or Gaussian gjf), the charge and the spin multiplicity.
+Google Colab notebooks for geometry optimization, relaxed scans and transition state searches of molecules with Meta's machine learning potentials (MLIPs: **UMA** by default, also eSEN and AllScAIP). Open a notebook in Colab and choose "Run all". You only need a structure (xyz or Gaussian gjf), the charge and the spin multiplicity.
 
 Each notebook comes in two versions with the same code: the English one (`<name>_en.ipynb`, linked from this README) and the Japanese one (`<name>.ipynb`), which differ only in the explanation at the top. Forms, messages and logs are in English in both; error messages also show a Japanese translation.
 
@@ -29,10 +29,10 @@ Each notebook comes in two versions with the same code: the English one (`<name>
 - DFT single point at the optimized structure (GPU4PySCF)
 - 3D view, energies (eV and Hartree), a convergence plot, and a ZIP of all results to download
 
-- Relaxed scans of a bond length, angle or dihedral, with optimizations before and after the scan ([ColabUMA Scan](#colabuma-scan))
-- Conformer search, for example of a metal complex with a substrate (high-temperature MD → optimization → the few lowest structures after removing duplicates) ([ColabUMA Conf](#colabuma-conf))
-- Transition state search from a reactant and a product (DMF → Sella), imaginary frequency check, a simple IRC check, and DFT single points ([ColabUMA TS](#colabuma-ts))
-- Optimization → scan → transition state in a row, with a single install and model load ([ColabUMA Workflow](#colabuma-workflow))
+- Relaxed scans of a bond length, angle or dihedral, with optimizations before and after the scan ([ColabMLIP Scan](#colabmlip-scan))
+- Conformer search, for example of a metal complex with a substrate (high-temperature MD → optimization → the few lowest structures after removing duplicates) ([ColabMLIP Conf](#colabmlip-conf))
+- Transition state search from a reactant and a product (DMF → Sella), imaginary frequency check, a simple IRC check, and DFT single points ([ColabMLIP TS](#colabmlip-ts))
+- Optimization → scan → transition state in a row, with a single install and model load ([ColabMLIP Workflow](#colabmlip-workflow))
 - DFT single point of your own structure as it is ([ColabDFT SPE](#colabdft-spe))
 - ESP of your own structure, colored on an electron density isosurface ([ColabDFT ESP](#colabdft-esp))
 - Molecular orbitals such as HOMO and LUMO of your own structure, shown as isosurfaces ([ColabDFT MO](#colabdft-mo))
@@ -77,9 +77,9 @@ For later runs, repeat steps 4–8. The install and the model load are skipped a
 | Custom fmax | 0.05 | Used when "custom" is chosen for the convergence |
 | Max steps | 500 | |
 | Vibrational analysis | Off | If on, checks for imaginary frequencies after the optimization |
-| DFT single point | Off | Computes the DFT energy at the optimized structure (GPU4PySCF, density fitting). The structure stays the UMA one; it is not reoptimized with DFT |
-| Functional / basis set | B3LYP-D3(BJ) / def2-SVP | The default favors speed. ωB97M-V/def2-TZVPD is the level of theory of UMA's training data (OMol25), but it is slow on a T4 |
-| DFT time limit | 60 min | Time limit for the DFT single points (total over all structures). When it is exceeded, DFT is skipped and the UMA results are saved. 0 means no limit ([DFT memory and time](#dft-memory-and-time)) |
+| DFT single point | Off | Computes the DFT energy at the optimized structure (GPU4PySCF, density fitting). The structure stays the MLIP one; it is not reoptimized with DFT |
+| Functional / basis set | B3LYP-D3(BJ) / def2-SVP | The default favors speed. ωB97M-V/def2-TZVPD is the level of theory of the MLIPs' training data (OMol25), but it is slow on a T4 |
+| DFT time limit | 60 min | Time limit for the DFT single points (total over all structures). When it is exceeded, DFT is skipped and the MLIP results are saved. 0 means no limit ([DFT memory and time](#dft-memory-and-time)) |
 
 An xyz file holds one structure. If it holds several, only the first is used. Examples: [examples/example.xyz](examples/example.xyz) and [examples/example.gjf](examples/example.gjf).
 
@@ -111,9 +111,9 @@ A warning is shown when a direct model is chosen. Logs, tables and the Gaussian-
 | `<output name>_freq.log` | Frequencies and normal modes in the format of Gaussian's freq output (when vibrational analysis is on) |
 | `<output name>_dft.csv` | DFT single point energy (when DFT single point is on) |
 
-## ColabUMA Scan
+## ColabMLIP Scan
 
-[ColabUMA_Scan_en.ipynb](ColabUMA_Scan_en.ipynb) runs a relaxed scan: it moves a bond length, angle or dihedral in fixed steps and optimizes the remaining degrees of freedom. It corresponds to the `S` entry of Gaussian's `opt=modredundant`. Setup and usage are the same as for ColabUMA Opt.
+[ColabMLIP_Scan_en.ipynb](ColabMLIP_Scan_en.ipynb) runs a relaxed scan: it moves a bond length, angle or dihedral in fixed steps and optimizes the remaining degrees of freedom. It corresponds to the `S` entry of Gaussian's `opt=modredundant`. Setup and usage are the same as for ColabMLIP Opt.
 
 | Item | Default | Description |
 |---|---|---|
@@ -123,7 +123,7 @@ A warning is shown when a direct model is chosen. Logs, tables and the Gaussian-
 | `scan_step_size` | 10 | Step size (Å or degrees). Negative to go the other way |
 | `opt_before_scan` | On | Optimizes the input structure without constraints before the scan |
 | `opt_after_scan` | On | Optimizes without constraints after the scan, starting from the first minimum found going back from the last point |
-| Convergence | normal (0.02) | Same choices as ColabUMA Opt; only the default differs |
+| Convergence | normal (0.02) | Same choices as ColabMLIP Opt; only the default differs |
 
 The optimization after the scan comes back from a scan that overshot and finds the minimum. Bumps smaller than 0.1 kcal/mol and unconverged points are ignored. A note is shown if the energy still decreases at the end of the scan, or if it goes all the way back to the first point.
 
@@ -138,9 +138,9 @@ If you don't know the atom numbers, run once: "5. Prepare the structures" shows 
 | `<output name>_postopt.xyz` / `.log` | Result and path of the optimization after the scan (when on) |
 | `<output name>_log.txt` | Input settings, software versions, energy and fmax of each point and step |
 
-## ColabUMA Conf
+## ColabMLIP Conf
 
-[ColabUMA_Conf_en.ipynb](ColabUMA_Conf_en.ipynb) searches for conformers. Give it one structure of a metal complex with the substrate placed on it, and it reports the few conformers lowest in energy (5 by default). Setup and usage are the same as for ColabUMA Opt. It installs no extra software.
+[ColabMLIP_Conf_en.ipynb](ColabMLIP_Conf_en.ipynb) searches for conformers. Give it one structure of a metal complex with the substrate placed on it, and it reports the few conformers lowest in energy (5 by default). Setup and usage are the same as for ColabMLIP Opt. It installs no extra software.
 
 1. Optimize the input structure and read its bonding (which atoms are bonded to which)
 2. Run several high-temperature Langevin MD runs and take snapshots at even intervals
@@ -159,8 +159,8 @@ There is no setting for whether the substrate is coordinated to the metal or onl
 | `n_refine` | 20 | Number of candidates optimized fully after the quick optimization (those within 15 kcal/mol of the lowest) |
 | `keep_coordination` | on | Keep the bonds around the metal as in the input structure. When off, pairs that involve a metal are not watched, so structures where a ligand or the substrate has bound to or left the metal are kept as well |
 | `random_seed` | 0 | Seed for the MD velocities and random forces |
-| Convergence | normal (0.02) | fmax of the full optimization. Same choices as ColabUMA Opt |
-| `run_dft` | off | DFT single points of the reported conformers. Same items as ColabUMA Opt |
+| Convergence | normal (0.02) | fmax of the full optimization. Same choices as ColabMLIP Opt |
+| `run_dft` | off | DFT single points of the reported conformers. Same items as ColabMLIP Opt |
 
 What is discarded, and what counts as a duplicate:
 
@@ -180,14 +180,14 @@ What is discarded, and what counts as a duplicate:
 
 A search by high-temperature MD is not guaranteed to find every conformer. Make `md_time_ps` longer or change `random_seed` and check that the same lowest structure comes out. The results are conformers with the same bonding as the input structure, so for isomers that coordinate differently, run a search from each. The populations are a rough guide from ΔE (electronic energy) among the reported conformers only.
 
-## ColabUMA TS
+## ColabMLIP TS
 
-[ColabUMA_TS_en.ipynb](ColabUMA_TS_en.ipynb) searches for the transition state (TS) of a reaction.
+[ColabMLIP_TS_en.ipynb](ColabMLIP_TS_en.ipynb) searches for the transition state (TS) of a reaction.
 
 1. **DMF** (direct MaxFlux method, [PyDMF](https://github.com/shin1koda/dmf)) optimizes the reaction path between the reactant and the product, and the highest point on the path becomes the TS guess (the initial path is made with FB-ENM)
-2. **Sella** optimizes it to a first-order saddle point. The initial Hessian is a numerical derivative of UMA
+2. **Sella** optimizes it to a first-order saddle point. The initial Hessian is a numerical derivative of the MLIP
 3. Vibrational analysis checks that there is exactly one imaginary frequency. The TS is displaced slightly along the imaginary mode in both directions and optimized, to check that it falls to structures with the same bonding as the reactant and the product (simple IRC check)
-4. **DFT single points** ([GPU4PySCF](https://github.com/pyscf/gpu4pyscf), density fitting) of the reactant, TS and product at the UMA structures, and the UMA and DFT activation energies side by side
+4. **DFT single points** ([GPU4PySCF](https://github.com/pyscf/gpu4pyscf), density fitting) of the reactant, TS and product at the MLIP structures, and the MLIP and DFT activation energies side by side
 
 Give the reactant and the product as two files (xyz or gjf) with **the same atoms in the same order**. The `preopt.xyz` and `postopt.xyz` from a scan work as they are. If you already have a TS guess, choose "TS guess (Sella only)" to skip DMF.
 
@@ -201,7 +201,7 @@ Give the reactant and the product as two files (xyz or gjf) with **the same atom
 | `ts_exact_hessian` | On | Builds Sella's initial Hessian by numerical differentiation (6N force calls) |
 | `check_connection` | On | Simple IRC check |
 | `run_dft` | On | DFT single points |
-| `dft_functional` / `dft_basis` | B3LYP-D3(BJ) / def2-SVP | The default favors speed. ωB97M-V/def2-TZVPD is the level of theory of UMA's training data (OMol25), but it is slow on a T4 |
+| `dft_functional` / `dft_basis` | B3LYP-D3(BJ) / def2-SVP | The default favors speed. ωB97M-V/def2-TZVPD is the level of theory of the MLIPs' training data (OMol25), but it is slow on a T4 |
 | `dft_time_limit` | 60 | Time limit for DFT (minutes, total of reactant, TS and product). 0 means no limit |
 | `gaussian_route` | `# opt=(ts,calcfc,noeigentest) freq b3lyp/def2svp empiricaldispersion=gd3bj` | Route line of the Gaussian gjf in the ZIP |
 
@@ -216,24 +216,24 @@ Give the reactant and the product as two files (xyz or gjf) with **the same atom
 | `<output name>_irc_minus.xyz` / `_irc_plus.xyz` | Structures reached by the simple IRC check |
 | `<output name>_dft.csv` | DFT single point energies |
 
-The TS found is a TS on the UMA potential energy surface. The DFT single points use the UMA structures, so finally run a DFT TS optimization and IRC (for example with the gjf). On the first run, the install takes a few minutes longer because IPOPT (cyipopt), needed by DMF, is built.
+The TS found is a TS on the MLIP potential energy surface. The DFT single points use the MLIP structures, so finally run a DFT TS optimization and IRC (for example with the gjf). On the first run, the install takes a few minutes longer because IPOPT (cyipopt), needed by DMF, is built.
 
-## ColabUMA Workflow
+## ColabMLIP Workflow
 
-Colab gives each notebook its own session (its own machine). If you go ColabUMA_Opt → ColabUMA_Scan → ColabUMA_TS in separate notebooks, you redo the install and the model download each time.
+Colab gives each notebook its own session (its own machine). If you go ColabMLIP_Opt → ColabMLIP_Scan → ColabMLIP_TS in separate notebooks, you redo the install and the model download each time.
 
-[ColabUMA_Workflow_en.ipynb](ColabUMA_Workflow_en.ipynb) runs **optimization → scan → transition state → DFT single points** in a single session. Each stage passes its structures to the next in memory.
+[ColabMLIP_Workflow_en.ipynb](ColabMLIP_Workflow_en.ipynb) runs **optimization → scan → transition state → DFT single points** in a single session. Each stage passes its structures to the next in memory.
 
 - The optimized structure becomes the reactant and the structure optimized after the scan becomes the product for DMF (set `ts_source` to "Sella from the scan maximum" to skip DMF and start from the highest point of the scan)
 - To redo only part of the run, edit the form and run from that cell down (**Runtime → Run after**). The install and the model load are skipped
 - All stages go into a single ZIP
 - After the transition state stage, a plot overlays the DMF path, TS guess, Sella TS and product on the scan's energy curve. The x axis is the scanned coordinate measured in each structure
 - DFT single points are off by default (turn on `run_dft`). The time limit `dft_time_limit` works as in the TS notebook
-- The ZIP contains Gaussian gjf files for the TS (`_ts.gjf`, route line `gaussian_route`) and the IRC (`_irc.gjf`, route line `gaussian_irc_route`). Both use the UMA TS structure
+- The ZIP contains Gaussian gjf files for the TS (`_ts.gjf`, route line `gaussian_route`) and the IRC (`_irc.gjf`, route line `gaussian_irc_route`). Both use the MLIP TS structure
 
 ## ColabDFT SPE
 
-[ColabDFT_SPE_en.ipynb](ColabDFT_SPE_en.ipynb) runs only a DFT single point with GPU4PySCF, on the input structure as it is. It does not optimize the structure. It does not use UMA, so you don't need the Hugging Face token from [Before you start](#before-you-start-first-time-only), and fairchem is not installed.
+[ColabDFT_SPE_en.ipynb](ColabDFT_SPE_en.ipynb) runs only a DFT single point with GPU4PySCF, on the input structure as it is. It does not optimize the structure. It does not use an MLIP, so you don't need the Hugging Face token from [Before you start](#before-you-start-first-time-only), and fairchem is not installed.
 
 | Item | Default | Description |
 |---|---|---|
@@ -251,7 +251,7 @@ If an xyz holds several structures, only the first is computed. Supported elemen
 
 ## ColabDFT ESP
 
-[ColabDFT_ESP_en.ipynb](ColabDFT_ESP_en.ipynb) runs a DFT single point on the input structure as it is, and shows the electrostatic potential (ESP) colored on an electron density isosurface in 3D. Red is negative, blue is positive. It does not optimize the structure, and needs neither UMA nor a token. The charge, multiplicity, functional and basis set items are the same as in [ColabDFT SPE](#colabdft-spe).
+[ColabDFT_ESP_en.ipynb](ColabDFT_ESP_en.ipynb) runs a DFT single point on the input structure as it is, and shows the electrostatic potential (ESP) colored on an electron density isosurface in 3D. Red is negative, blue is positive. It does not optimize the structure, and needs neither an MLIP nor a token. The charge, multiplicity, functional and basis set items are the same as in [ColabDFT SPE](#colabdft-spe).
 
 | Item | Default | Description |
 |---|---|---|
@@ -270,7 +270,7 @@ If an xyz holds several structures, only the first is computed. Supported elemen
 
 ## ColabDFT MO
 
-[ColabDFT_MO_en.ipynb](ColabDFT_MO_en.ipynb) runs a DFT single point on the input structure as it is, and shows molecular orbitals (Kohn–Sham orbitals) such as HOMO and LUMO as positive and negative isosurfaces in 3D. Blue is positive, red is negative (the overall sign of an orbital has no meaning, so the colors can swap). An energy level diagram (occupations shown as ↑↓) sits next to the 3D view; click a level to show that orbital. Orbitals not given in the form are computed on click by the Colab runtime (only while it is connected). It also shows the HOMO and LUMO energies, the gap, and a table of the orbital energies near HOMO and LUMO. Only the orbitals given in the form are written as cube files to the ZIP. For open shells, α and β orbitals are shown separately. It does not optimize the structure, and needs neither UMA nor a token. The charge, multiplicity, functional and basis set items are the same as in [ColabDFT SPE](#colabdft-spe).
+[ColabDFT_MO_en.ipynb](ColabDFT_MO_en.ipynb) runs a DFT single point on the input structure as it is, and shows molecular orbitals (Kohn–Sham orbitals) such as HOMO and LUMO as positive and negative isosurfaces in 3D. Blue is positive, red is negative (the overall sign of an orbital has no meaning, so the colors can swap). An energy level diagram (occupations shown as ↑↓) sits next to the 3D view; click a level to show that orbital. Orbitals not given in the form are computed on click by the Colab runtime (only while it is connected). It also shows the HOMO and LUMO energies, the gap, and a table of the orbital energies near HOMO and LUMO. Only the orbitals given in the form are written as cube files to the ZIP. For open shells, α and β orbitals are shown separately. It does not optimize the structure, and needs neither an MLIP nor a token. The charge, multiplicity, functional and basis set items are the same as in [ColabDFT SPE](#colabdft-spe).
 
 | Item | Default | Description |
 |---|---|---|
@@ -289,17 +289,17 @@ If an xyz holds several structures, only the first is computed. Supported elemen
 
 ## DFT memory and time
 
-In the UMA notebooks (ColabUMA Opt, TS and Workflow), if the DFT single points fail, **only DFT is skipped and the notebook goes on to save the UMA results**. The reason is shown as a note and written to `log.txt`. Energies of the structures that finished before the failure are kept in `dft.csv`.
+In the MLIP notebooks (ColabMLIP Opt, TS and Workflow), if the DFT single points fail, **only DFT is skipped and the notebook goes on to save the MLIP results**. The reason is shown as a note and written to `log.txt`. Energies of the structures that finished before the failure are kept in `dft.csv`.
 
 DFT is skipped when:
 
-- **Memory is expected to run out.** Before starting, the notebook estimates the size of the three-center integrals for density fitting. gpu4pyscf keeps them in GPU memory, or in CPU memory if they do not fit. If CPU memory also runs out, Colab does not raise an error: the runtime crashes and the UMA results are lost too. When that looks likely, DFT is skipped without starting
+- **Memory is expected to run out.** Before starting, the notebook estimates the size of the three-center integrals for density fitting. gpu4pyscf keeps them in GPU memory, or in CPU memory if they do not fit. If CPU memory also runs out, Colab does not raise an error: the runtime crashes and the MLIP results are lost too. When that looks likely, DFT is skipped without starting
 - **Memory runs out during the calculation** (for example a GPU out-of-memory error)
 - **The time limit is exceeded.** When the DFT time limit (default 60 min, total over all structures) has passed, the calculation stops, even in the middle of an SCF. If the next structure would take as long as the previous one and cannot finish in time, it is not started
 - **The Colab runtime is about to end.** A free Colab runtime lasts at most about 12 hours. DFT that would not finish 15 minutes before 12 hours from the start of the runtime is stopped (even with the limit set to 0)
 - Any other error occurs in the DFT calculation
 
-**Memory warnings:** when memory looks tight, a note is shown in the structure preparation cell (before the UMA calculations start) and in the DFT cell. The size of the three-center integrals is an upper bound; it is often smaller in practice because small integrals are screened out. As a guide, on a T4 (15 GB GPU, about 12 GB CPU memory), for a molecule of about 80 atoms, def2-SVP fits in GPU memory, while def2-TZVP and larger are expected to exceed CPU memory too, so DFT is skipped.
+**Memory warnings:** when memory looks tight, a note is shown in the structure preparation cell (before the MLIP calculations start) and in the DFT cell. The size of the three-center integrals is an upper bound; it is often smaller in practice because small integrals are screened out. As a guide, on a T4 (15 GB GPU, about 12 GB CPU memory), for a molecule of about 80 atoms, def2-SVP fits in GPU memory, while def2-TZVP and larger are expected to exceed CPU memory too, so DFT is skipped.
 
 ColabDFT SPE, ESP and MO exist to run DFT, so they do not skip it. They only show a note when memory looks tight.
 
@@ -336,11 +336,11 @@ The Japanese and English versions of a notebook share the same code cells and di
 ## Notes
 
 - An optimization can converge to a saddle point. Check important structures with a vibrational analysis.
-- UMA is a machine learning potential and does not replace DFT. Confirm final energy comparisons with DFT.
+- A machine learning potential (MLIP) does not replace DFT. Confirm final energy comparisons with DFT.
 - For small molecules (up to a few tens of atoms), using DFT directly is often more reliable.
 - Supported elements are H–Bi (atomic numbers 1–83).
-- `_opt.log` imitates Gaussian's format for viewing; it is not a Gaussian result. Energies (Hartree) and forces are UMA values. The threshold column holds the form's fmax converted to Hartree/Bohr, with the same ratios as Gaussian's defaults.
-- The vibrational analysis builds the Hessian from central differences of UMA forces (0.01 Å), projects out translations and rotations, and diagonalizes. Imaginary frequencies with an absolute value under 20 cm⁻¹ are treated as numerical noise and not counted (`freq.txt` also lists the values before projection).
+- `_opt.log` imitates Gaussian's format for viewing; it is not a Gaussian result. Energies (Hartree) and forces are MLIP values. The threshold column holds the form's fmax converted to Hartree/Bohr, with the same ratios as Gaussian's defaults.
+- The vibrational analysis builds the Hessian from central differences of MLIP forces (0.01 Å), projects out translations and rotations, and diagonalizes. Imaginary frequencies with an absolute value under 20 cm⁻¹ are treated as numerical noise and not counted (`freq.txt` also lists the values before projection).
 
 ## Acknowledgments
 
@@ -355,22 +355,22 @@ If you use ColabChem in a publication, please cite ColabChem together with the m
 - R. Chiba, ColabChem, Zenodo, https://doi.org/10.5281/zenodo.24035698 (this DOI covers all versions; each version has its own DOI on the Zenodo page, v0.4.0 is 10.5281/zenodo.24960926 and v0.3.0 is 10.5281/zenodo.24035699)
 - A. H. Larsen *et al.*, *J. Phys.: Condens. Matter* **29**, 273002 (2017). (ASE, used by all notebooks)
 
-For the notebooks that use UMA (ColabUMA), also cite (not needed for ColabDFT, which does not use UMA):
+For the notebooks that use an MLIP (ColabMLIP), also cite (not needed for ColabDFT, which does not use one):
 
-- B. M. Wood *et al.*, "UMA: A Family of Universal Models for Atoms", arXiv:2506.23971 (2025).
+- B. M. Wood *et al.*, "UMA: A Family of Universal Models for Atoms", arXiv:2506.23971 (2025) (when UMA is used).
 - D. S. Levine *et al.*, "The Open Molecules 2025 (OMol25) Dataset, Evaluations, and Models", arXiv:2505.08762 (2025).
 - fairchem: https://github.com/facebookresearch/fairchem
 - X. Fu *et al.*, "Learning Smooth and Expressive Interatomic Potentials for Physical Property Prediction", arXiv:2502.12147 (2025) (when eSEN is used).
 - E. Qu *et al.*, "A recipe for scalable attention-based ML potentials: unlocking long-range accuracy with all-to-all node attention", arXiv:2603.06567 (2026) (when AllScAIP is used).
 
-If you used the transition state search of ColabUMA TS, also cite:
+If you used the transition state search of ColabMLIP TS, also cite:
 
 - S.-i. Koda and S. Saito, *J. Open Source Softw.* **11**, 10379 (2026). (PyDMF)
 - S.-i. Koda and S. Saito, *J. Chem. Theory Comput.* **20**, 2798–2811 (2024). (Direct MaxFlux)
 - S.-i. Koda and S. Saito, *J. Chem. Theory Comput.* **20**, 7176–7187 (2024); **21**, 3513–3522 (2025). (FB-ENM, CFB-ENM)
 - E. D. Hermes, K. Sargsyan, H. N. Najm, J. Zádor, *J. Chem. Theory Comput.* **18**, 6974–6988 (2022). (Sella)
 
-If you used DFT single points (ColabUMA Opt, TS, Workflow, ColabDFT), also cite:
+If you used DFT single points (ColabMLIP Opt, TS, Workflow, ColabDFT), also cite:
 
 - PySCF (Q. Sun *et al.*, *J. Chem. Phys.* **153**, 024109 (2020))
 - GPU4PySCF (X. Wu *et al.*, arXiv:2404.09452 (2024))
