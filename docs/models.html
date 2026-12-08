@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>モデルの選び方 | ColabChem</title>
+<meta name="description" content="ColabChem で選べる機械学習ポテンシャル（UMA・eSEN・AllScAIP）の簡単な説明と選び方。">
+<link rel="alternate" hreflang="ja" href="https://rchibachiba.github.io/ColabChem/models.html">
+<link rel="alternate" hreflang="en" href="https://rchibachiba.github.io/ColabChem/en/models.html">
+<style>
+:root {
+  --bg: #fafaf7;
+  --surface: #ffffff;
+  --ink: #1c2321;
+  --muted: #5b6662;
+  --line: #dfe3dd;
+  --accent: #0b6e5f;
+  --accent-ink: #ffffff;
+  --tag: #e6f0ec;
+  --tag-ink: #0a5a4e;
+  --note: #f3efe3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141917;
+    --surface: #1c2321;
+    --ink: #e8ece9;
+    --muted: #a0aba6;
+    --line: #333d39;
+    --accent: #5ec9b4;
+    --accent-ink: #0e1a17;
+    --tag: #243530;
+    --tag-ink: #9adfd0;
+    --note: #2a2a22;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+}
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+a { color: var(--accent); }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .88em; overflow-wrap: anywhere; }
+header { padding: 20px 0 36px; }
+.topbar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 28px; }
+.lang { display: flex; gap: 6px; font-size: .9rem; }
+.lang a, .lang span { padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; }
+.lang span { background: var(--tag); color: var(--tag-ink); font-weight: 600; }
+.menu { position: relative; }
+.menu summary { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; list-style: none; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.menu[open] summary { background: var(--tag); color: var(--tag-ink); }
+.menu nav { position: absolute; right: 0; top: 44px; z-index: 10; min-width: 240px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+.menu nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: .94rem; }
+.menu nav a:hover, .menu nav a:focus-visible { background: var(--tag); outline: none; }
+.menu nav svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
+.menu nav hr { margin: 6px 4px; border: 0; border-top: 1px solid var(--line); }
+.cite p { margin: 0 0 10px; }
+.cite pre { position: relative; margin: 0; padding: 14px 16px; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; font-size: .86rem; line-height: 1.55; }
+.cite .copy { display: block; margin: 0 0 8px auto; padding: 3px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; font-size: .82rem; cursor: pointer; }
+.cite .copy:hover { background: var(--tag); }
+.lang span { background: var(--tag); color: var(--tag-ink); font-weight: 600; }
+header h1 { margin: 0 0 8px; font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.2; letter-spacing: -.01em; }
+header p { margin: 0; max-width: 42em; color: var(--muted); font-size: 1.06rem; }
+h2 { margin: 48px 0 16px; font-size: 1.3rem; line-height: 1.4; }
+.cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.card h3 { margin: 0 0 4px; font-size: 1.12rem; line-height: 1.4; }
+.card > p { margin: 0 0 14px; }
+.card dl { margin: 0 0 18px; font-size: .88rem; line-height: 1.6; }
+.card dt { color: var(--muted); }
+.card dd { margin: 0 0 8px; }
+.card .open {
+  margin-top: auto;
+  padding: 9px 14px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: .94rem;
+  text-align: center;
+  text-decoration: none;
+}
+.card .open:hover { opacity: .88; }
+.card .open:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tag {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 1px 9px;
+  border-radius: 4px;
+  background: var(--tag);
+  color: var(--tag-ink);
+  font-size: .78rem;
+  font-weight: 600;
+}
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: .86rem; }
+td:last-child { white-space: nowrap; font-weight: 600; }
+ol, ul { margin: 0; padding-left: 1.4em; }
+li { margin-bottom: 6px; }
+.note { margin-top: 16px; padding: 12px 16px; border-radius: 6px; background: var(--note); font-size: .94rem; }
+footer { margin-top: 56px; padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+footer p { margin: 0 0 6px; }
+.back { display: inline-block; margin-bottom: 14px; font-size: .92rem; text-decoration: none; }
+.models th, .models td { white-space: nowrap; }
+.models td:last-child { white-space: normal; min-width: 14em; font-weight: normal; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="topbar">
+      <nav class="lang" aria-label="言語"><span aria-current="page">日本語</span><a href="https://rchibachiba.github.io/ColabChem/en/models.html" hreflang="en" lang="en">English</a></nav>
+      <details class="menu">
+        <summary aria-label="メニュー"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="リンク">
+          <a href="https://github.com/RChibaChiba/ColabChem"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub リポジトリ</span></a>
+          <a href="https://github.com/RChibaChiba/ColabChem/blob/main/README.ja.md"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>README（詳しい使い方）</span></a>
+          <a href="models.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8.3 7l7.4.6M7 8.3l2.3 7.4M16.5 10l-4.7 6.2"/></svg><span>モデルの選び方</span></a>
+          <a href="./#cite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6"/></svg><span>引用のしかた</span></a>
+          <a href="https://github.com/RChibaChiba/ColabChem/blob/main/CITATION.cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>CITATION.cff</span></a>
+          <hr>
+          <a href="https://orcid.org/0009-0002-3492-4159"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#a6ce39"/><path fill="#fff" d="M7.4 6.6a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zM6.7 9.6h1.4v7.8H6.7zM10.2 9.6h3.6c3.4 0 4.9 2.4 4.9 3.9 0 1.6-1.3 3.9-4.9 3.9h-3.6zm1.4 6.6h2.1c2.6 0 3.5-1.6 3.5-2.7 0-1.4-.9-2.7-3.5-2.7h-2.1z"/></svg><span>作者（Ryuhei Chiba）の ORCID</span></a>
+          <a href="https://github.com/RChibaChiba/ColabChem/blob/main/LICENSE"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></svg><span>ライセンス（MIT）</span></a>
+        </nav>
+      </details>
+    </div>
+    <a class="back" href="./">← ColabChem のトップ</a>
+    <h1>モデルの選び方</h1>
+    <p>ColabUMA のノートで選べる機械学習ポテンシャル（UMA・eSEN・AllScAIP）の違いと、どれを使えばよいか。</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="pick">
+      <h2 id="pick">迷ったら</h2>
+      <div class="cards">
+        <article class="card">
+          <div><span class="tag">まずはこれ</span></div>
+          <h3>uma-s-1p1</h3>
+          <p>既定のモデル。速くて安定していて、ほとんどの用途はこれで足ります。</p>
+        </article>
+        <article class="card">
+          <div><span class="tag">精度を上げたい</span></div>
+          <h3>uma-m-1p1</h3>
+          <p>UMA の中くらいのモデル。uma-s より遅く、GPU メモリも多く使いますが、精度は上がりやすくなります。</p>
+        </article>
+        <article class="card">
+          <div><span class="tag">長距離の相互作用</span></div>
+          <h3>allscaip-md-conserving-all-omol</h3>
+          <p>電荷が分かれた構造、イオン対、大きく柔らかい分子など、離れた原子どうしの相互作用が効く系に。</p>
+        </article>
+        <article class="card">
+          <div><span class="tag">別のモデルで確かめる</span></div>
+          <h3>esen-sm-conserving-all-omol</h3>
+          <p>UMA の結果を、構造の違う別のモデルで確かめたいときに。同じ結論になれば安心材料になります。</p>
+        </article>
+      </div>
+      <div class="note">MD（Conf）・振動計算・TS 探索（TS、Workflow）では、名前に <code>direct</code> が付くモデルは避けてください。理由は<a href="#forces">下の「conserving と direct」</a>にあります。UMA はすべて conserving です。</div>
+    </section>
+
+    <section aria-labelledby="list">
+      <h2 id="list">選べるモデルの一覧</h2>
+      <p>どれも Meta の FAIR Chemistry が公開している機械学習ポテンシャルで、分子については同じ OMol25 のデータ（ωB97M-V/def2-TZVPD の DFT 計算）で学習しています。扱える元素はどれも H〜Bi で、電荷とスピン多重度はフォームの値を渡します。速さは T4 での目安です。</p>
+      <div class="table-scroll">
+        <table class="models">
+          <thead><tr><th scope="col">モデル</th><th scope="col">系統</th><th scope="col">大きさ</th><th scope="col">力</th><th scope="col">速さ</th><th scope="col">使いどころ</th></tr></thead>
+          <tbody>
+            <tr><td><code>uma-s-1p1</code></td><td>UMA</td><td>小</td><td>conserving</td><td>速い</td><td>既定。まずはこれ</td></tr>
+            <tr><td><code>uma-s-1p2</code></td><td>UMA</td><td>小</td><td>conserving</td><td>速い</td><td>uma-s の新しい版</td></tr>
+            <tr><td><code>uma-s-1p2p1</code></td><td>UMA</td><td>小</td><td>conserving</td><td>速い</td><td>uma-s のさらに新しい版</td></tr>
+            <tr><td><code>uma-m-1p1</code></td><td>UMA</td><td>中</td><td>conserving</td><td>ふつう</td><td>精度を上げたいとき。原子数が多いと T4 のメモリが足りないことがある</td></tr>
+            <tr><td><code>esen-sm-conserving-all-omol</code></td><td>eSEN</td><td>小</td><td>conserving</td><td>速い</td><td>UMA と比べる、確かめる。eSEN ならこれ</td></tr>
+            <tr><td><code>esen-sm-direct-all-omol</code></td><td>eSEN</td><td>小</td><td>direct</td><td>とても速い</td><td>最適化とスキャンだけ</td></tr>
+            <tr><td><code>esen-md-direct-all-omol</code></td><td>eSEN</td><td>中</td><td>direct</td><td>ふつう</td><td>最適化とスキャンだけ</td></tr>
+            <tr><td><code>allscaip-md-conserving-all-omol</code></td><td>AllScAIP</td><td>中</td><td>conserving</td><td>遅め</td><td>長距離の相互作用が効く系。AllScAIP ならこれ</td></tr>
+            <tr><td><code>allscaip-md-direct-all-omol</code></td><td>AllScAIP</td><td>中</td><td>direct</td><td>ふつう</td><td>最適化とスキャンだけ</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>uma-s の版（1p1、1p2、1p2p1）は学習のしかたが少しずつ違い、同じ構造でも値が少し変わります。エネルギーを比べるときは、全部の構造を同じモデル・同じ版で計算してください。</p>
+    </section>
+
+    <section aria-labelledby="families">
+      <h2 id="families">3つの系統</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>UMA</h3>
+          <p>分子・材料・触媒・MOF などのデータをまとめて学習した、汎用のモデルです。ColabChem では分子用の <code>omol</code> タスクを使います。中身は eSEN の構造に、データの種類に応じて重みを切り替える仕組み（mixture of linear experts）を足したものです。</p>
+          <dl><dt>重み</dt><dd><a href="https://huggingface.co/facebook/UMA">facebook/UMA</a></dd><dt>文献</dt><dd>B. M. Wood <em>et al.</em>, arXiv:2506.23971 (2025)</dd></dl>
+        </article>
+        <article class="card">
+          <h3>eSEN</h3>
+          <p>UMA の土台になっている構造で、滑らかなポテンシャル面になるように作られています。ここで選べるのは OMol25 だけで学習した、UMA より前のモデルです。</p>
+          <dl><dt>重み</dt><dd><a href="https://huggingface.co/facebook/OMol25">facebook/OMol25</a>（別に申請が必要）</dd><dt>文献</dt><dd>X. Fu <em>et al.</em>, arXiv:2502.12147 (2025)</dd></dl>
+        </article>
+        <article class="card">
+          <h3>AllScAIP</h3>
+          <p>近くの原子どうしの attention に加えて、全原子どうしの attention を持つモデルです。離れた原子の相互作用をとらえやすく、論文では OMol25 のテストで UMA や eSEN を上回っています。原子数が増えると計算が重くなりやすい点に注意してください。</p>
+          <dl><dt>重み</dt><dd><a href="https://huggingface.co/facebook/OMol25">facebook/OMol25</a>（別に申請が必要）</dd><dt>文献</dt><dd>E. Qu <em>et al.</em>, arXiv:2603.06567 (2026)</dd></dl>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="forces">
+      <h2 id="forces">conserving と direct</h2>
+      <ul>
+        <li><strong>conserving</strong>：エネルギーを座標で微分して力を出します。力とエネルギーが厳密に対応するので、MD でエネルギーが保存され、振動数やヘシアンも信頼できます。</li>
+        <li><strong>direct</strong>：力をエネルギーとは別に直接予測します。微分しないぶん速いのですが、力がエネルギーの勾配と少し食い違います。構造最適化やスキャンなら問題になりにくいものの、MD は不安定になりやすく、振動数や TS 探索（ヘシアンを力の差分で作る）の結果もずれやすくなります。</li>
+      </ul>
+      <p>direct のモデルを選ぶと、ノートのセル2で注意が出ます。</p>
+    </section>
+
+    <section aria-labelledby="access">
+      <h2 id="access">使う前の準備</h2>
+      <p>UMA は <a href="https://huggingface.co/facebook/UMA">facebook/UMA</a>、eSEN と AllScAIP は <a href="https://huggingface.co/facebook/OMol25">facebook/OMol25</a> のページでアクセスを申請し、FAIR Chemistry License に同意します。承認されれば、どちらも同じ <code>HF_TOKEN</code> で使えます。ノートは選んだモデルの置き場所についてだけ、アクセスを確かめます。</p>
+      <div class="note">機械学習ポテンシャルは DFT の代わりにはなりません。モデルを変えて結論が変わるようなら、DFT で確かめてください。</div>
+    </section>
+  </main>
+
+  <footer>
+    <p>詳しい入力項目、出力ファイル、引用文献は <a href="https://github.com/RChibaChiba/ColabChem/blob/main/README.ja.md">GitHub の README</a> にあります。</p>
+    <p>ノートと共通コードは <a href="https://github.com/RChibaChiba/ColabChem/blob/main/LICENSE">MIT License</a>。UMA のモデル重みは <a href="https://huggingface.co/facebook/UMA">FAIR Chemistry License v1</a> に従います。</p>
+    <p>Google Colab で UMA と DMF を使って遷移状態を探す考え方やノートの構成は、<a href="https://github.com/BILAB/ColabReaction">ColabReaction</a>（M. Karasawa <em>et al.</em>, <a href="https://doi.org/10.1021/acs.jcim.5c02398"><em>J. Chem. Inf. Model.</em> <strong>65</strong>, 11908 (2025)</a>）を大いに参考にしています。</p>
+  </footer>
+</div>
+<script>
+// メニューの外をクリックするか Esc で閉じる / close the menu on an outside click or Esc
+(function () {
+  const menu = document.querySelector(".menu");
+  document.addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); } });
+  menu.querySelectorAll("nav a").forEach((a) => a.addEventListener("click", () => { menu.open = false; }));
+})();
+</script>
+</body>
+</html>

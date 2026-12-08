@@ -40,9 +40,57 @@ EXTRAS = {
     },
 }
 
+# フォームで選べるモデル。UMA は facebook/UMA、OMol25 だけで学習した eSEN と AllScAIP は facebook/OMol25 から
+# 重みを取る（Hugging Face でそれぞれ別にアクセス申請が要る）
+UMA_MODELS = ("uma-s-1p1", "uma-s-1p2", "uma-s-1p2p1", "uma-m-1p1")
+ESEN_MODELS = ("esen-sm-conserving-all-omol", "esen-sm-direct-all-omol", "esen-md-direct-all-omol")
+ALLSCAIP_MODELS = ("allscaip-md-conserving-all-omol", "allscaip-md-direct-all-omol")
+MODELS = UMA_MODELS + ESEN_MODELS + ALLSCAIP_MODELS
+# direct のモデルを選んだときに勧める、同じ系統の conserving のモデル
+_CONSERVING = {"esen": "esen-sm-conserving-all-omol", "allscaip": "allscaip-md-conserving-all-omol"}
+
 DEVICE = None
-_auth_ok = False
+_auth_ok = set()  # アクセスを確かめた Hugging Face のリポジトリ
 _model = {"key": None, "predictor": None}
+
+
+def model_repo(model_name):
+    """モデルの重みがある Hugging Face のリポジトリ。"""
+    return "facebook/UMA" if model_name.startswith("uma-") else "facebook/OMol25"
+
+
+def model_family(model_name):
+    """表示用のモデルの種類（UMA / eSEN / AllScAIP）。"""
+    if model_name.startswith("esen-"):
+        return "eSEN"
+    if model_name.startswith("allscaip-"):
+        return "AllScAIP"
+    return "UMA"
+
+
+def mlp_label():
+    """読み込んだモデルの種類（UMA / eSEN / AllScAIP）。表やログの見出しに使う。まだ読み込んでいなければ UMA。"""
+    return model_family(_model["key"][0]) if _model["key"] else "UMA"
+
+
+def check_model(model_name):
+    """フォームのモデル名を確かめる。"""
+    if model_name not in MODELS:
+        raise ColabUMAError(f"The model \"{model_name}\" is not supported.", f"Choose one of {', '.join(MODELS)}.",
+                            ja=f"モデル「{model_name}」には対応していません。",
+                            ja_hint=f"{', '.join(MODELS)} のどれかを選んでください。")
+    if "-direct-" in model_name:
+        safer = _CONSERVING[model_name.split("-")[0]]
+        warn(f"{model_name} predicts forces directly, so they are not exact gradients of the energy.",
+             f"Optimizations usually work, but for MD, frequencies and TS searches {safer} is safer.")
+
+
+def _no_access_error(repo):
+    url = f"https://huggingface.co/{repo}"
+    return ColabUMAError(f"You do not have access to {repo} yet.",
+                         f"Request access and accept the license at {url}, then run again once approved.",
+                         ja=f"{repo} を使う権限がまだありません。",
+                         ja_hint=f"{url} でアクセス申請してライセンスに同意し、承認されてからもう一度実行してください。")
 
 
 def installed(pkg):
@@ -145,9 +193,10 @@ def _install_extra(name):
     return True
 
 
-def setup(extras=()):
-    """ライブラリのインストール（済みならスキップ）と Hugging Face の認証。DEVICE を返す。"""
-    global DEVICE, _auth_ok
+def setup(extras=(), model_name="uma-s-1p1"):
+    """ライブラリのインストール（済みならスキップ）と Hugging Face の認証。DEVICE を返す。
+    認証では model_name の重みがあるリポジトリ（facebook/UMA か facebook/OMol25）へのアクセスを確かめる。"""
+    global DEVICE
     if installed("fairchem-core") != FAIRCHEM_VERSION or not installed("py3Dmol"):
         torch_loaded_before = "torch" in sys.modules
         print(f"Installing the libraries (fairchem-core {FAIRCHEM_VERSION}). This takes a few minutes…")
@@ -164,10 +213,11 @@ def setup(extras=()):
         if _install_extra(name):
             ok("Additional libraries installed.")
 
-    if not _auth_ok:
-        _check_hf_access()
-        _auth_ok = True
-        ok("Hugging Face login and access to facebook/UMA confirmed.")
+    repo = model_repo(model_name)
+    if repo not in _auth_ok:
+        _check_hf_access(repo)
+        _auth_ok.add(repo)
+        ok(f"Hugging Face login and access to {repo} confirmed.")
 
     import torch
 
@@ -195,7 +245,7 @@ def device_name():
     return r.stdout.strip().splitlines()[0] if r.returncode == 0 and r.stdout.strip() else "GPU"
 
 
-def _check_hf_access():
+def _check_hf_access(repo="facebook/UMA"):
     from huggingface_hub import whoami
     from huggingface_hub.utils import GatedRepoError, HfHubHTTPError, RepositoryNotFoundError
 
@@ -212,14 +262,11 @@ def _check_hf_access():
                             ja_hint="しばらく待ってからもう一度実行してください。") from None
     try:
         from huggingface_hub import auth_check
-        auth_check("facebook/UMA")
+        auth_check(repo)
     except ImportError:
         pass  # 古いhuggingface_hubでは確認を省略し、モデル読み込み時に判定する
     except GatedRepoError:
-        raise ColabUMAError("You do not have access to facebook/UMA yet.",
-                            "Request access and accept the license at https://huggingface.co/facebook/UMA, then run again once approved.",
-                            ja="facebook/UMA を使う権限がまだありません。",
-                            ja_hint="https://huggingface.co/facebook/UMA でアクセス申請してライセンスに同意し、承認されてからもう一度実行してください。") from None
+        raise _no_access_error(repo) from None
     except RepositoryNotFoundError:
         raise ColabUMAError("The Hugging Face token is not valid.", "Create a new token and update HF_TOKEN in Secrets.",
                             ja="Hugging Faceのトークンが無効です。",
@@ -231,7 +278,7 @@ def _check_hf_access():
 
 
 def load_calculator(model_name, task_name):
-    """UMA の ASE calculator を返す。同じモデルなら読み込みは1回だけ。"""
+    """UMA / eSEN / AllScAIP の ASE calculator を返す。同じモデルなら読み込みは1回だけ。"""
     import torch
     from fairchem.core import FAIRChemCalculator, pretrained_mlip
     from huggingface_hub.utils import GatedRepoError, HfHubHTTPError
@@ -246,17 +293,15 @@ def load_calculator(model_name, task_name):
         try:
             predictor = pretrained_mlip.get_predict_unit(model_name, device=DEVICE)
         except GatedRepoError:
-            raise ColabUMAError("You do not have access to facebook/UMA yet.",
-                                "Request access and accept the license at https://huggingface.co/facebook/UMA, then run again once approved.",
-                                ja="facebook/UMA を使う権限がまだありません。",
-                                ja_hint="https://huggingface.co/facebook/UMA でアクセス申請してライセンスに同意し、承認されてからもう一度実行してください。") from None
+            raise _no_access_error(model_repo(model_name)) from None
         except HfHubHTTPError as e:
             status = getattr(getattr(e, "response", None), "status_code", None)
             if status in (401, 403):
+                url = f"https://huggingface.co/{model_repo(model_name)}"
                 raise ColabUMAError("The model download was refused (no access).",
-                                    "Request access at https://huggingface.co/facebook/UMA and check that the token is correct.",
+                                    f"Request access at {url} and check that the token is correct.",
                                     ja="モデルのダウンロードが拒否されました（アクセス権がありません）。",
-                                    ja_hint="https://huggingface.co/facebook/UMA でアクセス申請し、トークンが正しいか確認してください。") from None
+                                    ja_hint=f"{url} でアクセス申請し、トークンが正しいか確認してください。") from None
             raise ColabUMAError(f"Could not download the model ({e}).", "Wait a while and run it again.",
                                 ja=f"モデルをダウンロードできませんでした（{e}）。",
                                 ja_hint="しばらく待ってからもう一度実行してください。") from None
@@ -268,7 +313,11 @@ def load_calculator(model_name, task_name):
         ok(f"{model_name} loaded.")
     else:
         print(f"{model_name} is already loaded. Skipping.")
-    return FAIRChemCalculator(_model["predictor"], task_name=task_name)
+    predictor = _model["predictor"]
+    tasks = list(getattr(predictor, "dataset_to_tasks", {}) or {})
+    if task_name not in tasks and len(tasks) == 1:
+        task_name = tasks[0]  # 1つのデータセットだけで学習したモデル（eSEN など）はそのデータセットを使う
+    return FAIRChemCalculator(predictor, task_name=task_name)
 
 
 def _colabchem_commit():

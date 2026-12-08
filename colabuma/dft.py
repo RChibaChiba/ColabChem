@@ -6,6 +6,7 @@ import math
 import time
 from dataclasses import dataclass
 
+from . import env
 from .ui import ColabUMAError, ProgressDisplay, bar_row, ok, warn
 
 EV_PER_HARTREE = 27.211386245988
@@ -326,7 +327,7 @@ def run(points, charge, multiplicity, functional, basis, keep_density=False, tim
 
 
 def run_optional(points, charge, multiplicity, functional, basis, uma_rows, time_limit_min=TIME_LIMIT_MIN,
-                 geometry="UMA structures"):
+                 geometry=None):
     """UMA のノートの DFT 一点計算。メモリ不足・時間切れ・計算のエラーでは DFT だけを飛ばし、UMA の結果の保存まで
     進められるようにする。(files, log) を返す（飛ばしたときも、終わった構造の分は入れる）。"""
     try:
@@ -339,7 +340,8 @@ def run_optional(points, charge, multiplicity, functional, basis, uma_rows, time
     except Exception as e:  # 予想していないエラーでも、UMA の結果は保存する
         reason, hint, done = f"An error occurred in DFT ({type(e).__name__}: {str(e)[:200]}).", "", []
     _free_gpu()
-    warn(f"DFT single points were skipped. {reason}", (hint + " " if hint else "") + "The UMA results are saved next.")
+    warn(f"DFT single points were skipped. {reason}",
+         (hint + " " if hint else "") + f"The {env.mlp_label()} results are saved next.")
     files, log = {}, []
     if done:
         print("DFT energies of the structures that finished:")
@@ -350,11 +352,12 @@ def run_optional(points, charge, multiplicity, functional, basis, uma_rows, time
     return files, log
 
 
-def report(dft_res, uma_rows, geometry="UMA structures"):
+def report(dft_res, uma_rows, geometry=None):
     """UMA と DFT のエネルギー差を並べて表示する。geometry は構造の説明。(files, log) を返す。"""
     import pandas as pd
     from IPython.display import display
 
+    geometry = geometry or f"{env.mlp_label()} structures"
     pts = dft_res["points"]
     uma = dict(uma_rows) if uma_rows else {}
     base = pts[0]["energy"]
@@ -365,7 +368,7 @@ def report(dft_res, uma_rows, geometry="UMA structures"):
         if len(pts) > 1:  # 1構造だけなら比べる相手がない
             row[f"ΔE DFT (vs {pts[0]['label']}, kcal/mol)"] = round((p["energy"] - base) * KCALMOL_PER_HARTREE, 2)
         if len(pts) > 1 and p["label"] in uma and ubase is not None:
-            row["ΔE UMA (kcal/mol)"] = round((uma[p["label"]] - ubase) / EV_PER_HARTREE * KCALMOL_PER_HARTREE, 2)
+            row[f"ΔE {env.mlp_label()} (kcal/mol)"] = round((uma[p["label"]] - ubase) / EV_PER_HARTREE * KCALMOL_PER_HARTREE, 2)
         row["SCF converged"] = "yes" if p["converged"] else "no"
         rows.append(row)
     df = pd.DataFrame(rows)

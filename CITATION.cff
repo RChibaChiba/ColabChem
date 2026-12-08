@@ -6,12 +6,13 @@ message: >-
 title: ColabChem
 abstract: >-
   Google Colab notebooks for structure optimization, relaxed scans and
-  transition state searches with the UMA machine learning potential, and
+  transition state searches with the UMA, eSEN and AllScAIP machine learning
+  potentials, and
   DFT single points with GPU4PySCF, including views of the electrostatic
   potential and molecular orbitals.
 type: software
-version: 0.3.0
-date-released: "2026-11-07"
+version: 0.4.0
+date-released: "2026-12-08"
 doi: 10.5281/zenodo.24035698
 identifiers:
   - type: doi
@@ -31,6 +32,8 @@ keywords:
   - computational chemistry
   - machine learning interatomic potential
   - UMA
+  - eSEN
+  - AllScAIP
   - transition state
   - DFT
   - Google Colab
@@ -55,6 +58,28 @@ references:
     identifiers:
       - type: other
         value: "arXiv:2505.08762"
+  - type: article
+    title: "Learning Smooth and Expressive Interatomic Potentials for Physical Property Prediction"
+    authors:
+      - family-names: Fu
+        given-names: Xiang
+      - name: et al.
+    year: 2025
+    identifiers:
+      - type: other
+        value: "arXiv:2502.12147"
+  - type: article
+    title: >-
+      A recipe for scalable attention-based ML potentials: unlocking
+      long-range accuracy with all-to-all node attention
+    authors:
+      - family-names: Qu
+        given-names: Eric
+      - name: et al.
+    year: 2026
+    identifiers:
+      - type: other
+        value: "arXiv:2603.06567"
   - type: software
     title: fairchem
     authors:
