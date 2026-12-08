@@ -352,7 +352,7 @@ ColabChem draws heavily on [ColabReaction](https://github.com/BILAB/ColabReactio
 
 If you use ColabChem in a publication, please cite ColabChem together with the methods you used. The citation information for ColabChem is in [CITATION.cff](CITATION.cff); you can copy it in APA or BibTeX format from "Cite this repository" on the right side of the GitHub repository page.
 
-- R. Chiba, ColabChem, Zenodo, https://doi.org/10.5281/zenodo.24035698 (this DOI covers all versions; each version has its own DOI on the Zenodo page, v0.3.0 is 10.5281/zenodo.24035699)
+- R. Chiba, ColabChem, Zenodo, https://doi.org/10.5281/zenodo.24035698 (this DOI covers all versions; each version has its own DOI on the Zenodo page, v0.4.0 is 10.5281/zenodo.24960926 and v0.3.0 is 10.5281/zenodo.24035699)
 - A. H. Larsen *et al.*, *J. Phys.: Condens. Matter* **29**, 273002 (2017). (ASE, used by all notebooks)
 
 For the notebooks that use UMA (ColabUMA), also cite (not needed for ColabDFT, which does not use UMA):
