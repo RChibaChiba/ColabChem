@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import opt
+from . import env, opt
 from .ui import ColabUMAError, ProgressDisplay, bar_row, heading, ok, warn
 
 EV_PER_KCALMOL = 0.043364104241800934  # ase.units.kcal / ase.units.mol
@@ -500,7 +500,7 @@ def report(res, job):
                                                 f"energy_Ha={c['energy'] / eh:.10f} fmax={c['fmax']:.5f} "
                                                 f"converged={c['converged']} {cond}"))
     df = pd.DataFrame(rows)
-    print(f"The {len(final)} lowest conformers (UMA energies; populations are among these, from ΔE only). "
+    print(f"The {len(final)} lowest conformers ({env.mlp_label()} energies; populations are among these, from ΔE only). "
           "RMSD is over non-hydrogen atoms.")
     display(df.style.hide(axis="index"))
     for c in final:
@@ -519,7 +519,7 @@ def report(res, job):
     ax.plot(x[:n], y[:n], "o", color="#1a73e8", label="reported")
     ax.set_xlabel("Conformer (sorted by energy)")
     ax.set_ylabel("ΔE (kcal/mol)")
-    ax.set_title("Conformer energies (UMA)")
+    ax.set_title(f"Conformer energies ({env.mlp_label()})")
     ax.legend()
     fig.tight_layout()
     plt.show()

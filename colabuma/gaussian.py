@@ -6,6 +6,8 @@ import datetime
 
 import numpy as np
 
+from .env import model_family
+
 EV_PER_HARTREE = 27.211386245988  # ase.units.Hartree と同じ値
 BOHR = 0.5291772105638411  # Å（ase.units.Bohr と同じ値）
 
@@ -27,7 +29,8 @@ def header(job, numbers, route, first, program="ColabUMA", method=None):
         " ******************************************",
         " Output format compatible with Gaussian 16 (Gaussian, Inc.) so that GaussView and other readers can open it.",
         f" This file was written by {program}. It is NOT the output of a Gaussian calculation:",
-        f" energies and forces come from the UMA machine-learning potential ({job.model_name}, task={job.task_name}).",
+        f" energies and forces come from the {model_family(job.model_name)} machine-learning potential "
+        f"({job.model_name}, task={job.task_name}).",
         " ******************************************",
         " ---------------------------------------------",
         f" #p {route} external='ColabUMA {method}'",

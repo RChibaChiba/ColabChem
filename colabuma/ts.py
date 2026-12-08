@@ -12,7 +12,7 @@ import time
 
 import numpy as np
 
-from . import gaussian, opt
+from . import env, gaussian, opt
 from .opt import _oom_error
 from .structure import show_animation, show_mode, show_structure, xyz_block
 from .ui import ColabUMAError, ProgressDisplay, bar_row, convergence_fraction, ok, warn
@@ -357,11 +357,11 @@ def report(job, reactant=None, product=None, dmf_res=None, ts_res=None, vib=None
         rows = [(r_name, r_e), ("TS", e_ts), (p_name, p_e)]
         table = pd.DataFrame([{"": n, "Energy (eV)": round(v, 6), "Energy (Hartree)": round(v / eh, 8),
                                f"ΔE (vs {r_name}, kcal/mol)": round((v - r_e) / EV_PER_KCALMOL, 2)} for n, v in rows])
-        print("UMA energies:")
+        print(f"{env.mlp_label()} energies:")
         display(table.style.hide(axis="index"))
-        print(f"Activation energy (UMA): forward {(e_ts - r_e) / EV_PER_KCALMOL:.2f} kcal/mol, "
+        print(f"Activation energy ({env.mlp_label()}): forward {(e_ts - r_e) / EV_PER_KCALMOL:.2f} kcal/mol, "
               f"reverse {(e_ts - p_e) / EV_PER_KCALMOL:.2f} kcal/mol, reaction energy {(p_e - r_e) / EV_PER_KCALMOL:.2f} kcal/mol")
-        log += ["[Energies (UMA)]"] + [f"{n}: {v:.8f} eV ({v / eh:.10f} Ha)" for n, v in rows]
+        log += [f"[Energies ({env.mlp_label()})]"] + [f"{n}: {v:.8f} eV ({v / eh:.10f} Ha)" for n, v in rows]
         log += [f"Activation energy, forward: {(e_ts - r_e) / EV_PER_KCALMOL:.4f} kcal/mol",
                 f"Activation energy, reverse: {(e_ts - p_e) / EV_PER_KCALMOL:.4f} kcal/mol",
                 f"Reaction energy: {(p_e - r_e) / EV_PER_KCALMOL:.4f} kcal/mol", ""]

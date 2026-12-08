@@ -44,7 +44,7 @@ Not covered: a real IRC calculation (the simple IRC check in the TS notebook onl
 The model weights, [facebook/UMA](https://huggingface.co/facebook/UMA), require an access request.
 
 1. Create a [Hugging Face](https://huggingface.co/join) account
-2. Request access on the [facebook/UMA](https://huggingface.co/facebook/UMA) page and accept the FAIR Chemistry License v1 (wait for approval)
+2. Request access on the [facebook/UMA](https://huggingface.co/facebook/UMA) page and accept the FAIR Chemistry License v1 (wait for approval). To use the eSEN models, request access on [facebook/OMol25](https://huggingface.co/facebook/OMol25) in the same way
 3. Create a token with **Read** permission under [Access Tokens](https://huggingface.co/settings/tokens)
 4. Open a notebook in Colab. In the 🔑 (Secrets) panel of the left sidebar, add a secret named `HF_TOKEN` with the token as its value, and turn on "Notebook access"
 
@@ -70,7 +70,7 @@ For later runs, repeat steps 4–8. The install and the model load are skipped a
 | Output name | `result` | Prefix of the output file names |
 | Charge | 0 | Total charge of the molecule |
 | Spin multiplicity | 1 | 2S+1. An error if it does not match the parity of the electron count |
-| Model | uma-s-1p1 | uma-s-1p1 / uma-s-1p2 / uma-m-1p1 |
+| Model | uma-s-1p1 | UMA: uma-s-1p1 / uma-s-1p2 / uma-m-1p1. eSEN trained on OMol25: esen-sm-conserving-all-omol / esen-sm-direct-all-omol / esen-md-direct-all-omol (see below) |
 | Task | omol | Only omol (molecules) in v1 |
 | Optimizer | LBFGS | LBFGS / BFGS / FIRE (ASE) |
 | Convergence | loose (0.05) | fmax (eV/Å). loose 0.05 / normal 0.02 (about Gaussian's default) / tight 0.001 (about Gaussian's opt=tight) / custom |
@@ -84,6 +84,18 @@ For later runs, repeat steps 4–8. The install and the model load are skipped a
 An xyz file holds one structure. If it holds several, only the first is used. Examples: [examples/example.xyz](examples/example.xyz) and [examples/example.gjf](examples/example.gjf).
 
 From a Gaussian input file (.gjf / .com / .gjc), **only the structure** is read. The route section (method, basis set, etc.) is ignored, and the charge and multiplicity come from the form (a note is shown if they differ from the gjf). Besides Cartesian coordinates, the reader handles the atom-type lines written by GaussView (`C-CA--0.1`), freeze flags, fragment labels and Z-matrices. If there is a `--Link1--`, the structure of the first job is used.
+
+### Models (UMA and eSEN)
+
+Besides UMA, every notebook can use the eSEN models that Meta trained on the same OMol25 data (ωB97M-V/def2-TZVPD). They handle the same elements (H–Bi) and take the charge and multiplicity from the form in the same way. Their weights are at [facebook/OMol25](https://huggingface.co/facebook/OMol25), which needs its own access request; the token is the same.
+
+| Model | Forces | Use |
+|---|---|---|
+| esen-sm-conserving-all-omol | Gradient of the energy (conserving) | Recommended eSEN model. Safe for MD (Conf), frequencies and TS searches |
+| esen-sm-direct-all-omol | Predicted directly | Faster. Fine for optimizations, but the forces are not exact energy gradients, so MD and Hessians are less reliable |
+| esen-md-direct-all-omol | Predicted directly | Larger direct model |
+
+A warning is shown when a direct model is chosen. Logs, tables and the Gaussian-format outputs name the model that was used.
 
 ### Output (contents of the ZIP)
 
@@ -346,6 +358,7 @@ For the notebooks that use UMA (ColabUMA), also cite (not needed for ColabDFT, w
 - B. M. Wood *et al.*, "UMA: A Family of Universal Models for Atoms", arXiv:2506.23971 (2025).
 - D. S. Levine *et al.*, "The Open Molecules 2025 (OMol25) Dataset, Evaluations, and Models", arXiv:2505.08762 (2025).
 - fairchem: https://github.com/facebookresearch/fairchem
+- X. Fu *et al.*, "Learning Smooth and Expressive Interatomic Potentials for Physical Property Prediction", arXiv:2502.12147 (2025) (when eSEN is used).
 
 If you used the transition state search of ColabUMA TS, also cite:
 
@@ -364,7 +377,7 @@ ColabChem was developed with AI coding assistance (Claude Code).
 ## License
 
 - Notebooks and shared code (`colabuma/`): [MIT License](LICENSE)
-- UMA model weights: under the [FAIR Chemistry License v1](https://huggingface.co/facebook/UMA). The weights are not included in this repository; each user downloads them from Hugging Face after accepting the license
+- UMA and eSEN model weights: under the FAIR Chemistry License v1 ([facebook/UMA](https://huggingface.co/facebook/UMA), [facebook/OMol25](https://huggingface.co/facebook/OMol25)). The weights are not included in this repository; each user downloads them from Hugging Face after accepting the license
 
 ### Software installed at runtime
 

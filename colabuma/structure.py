@@ -13,7 +13,7 @@ INPUT_ALIASES = {"ファイル": "file", "描く": "draw"}  # 以前のフォー
 DRAWN_NAME = "drawn.mol"  # 描いた構造は、この名前の molfile として読み込みに渡す
 JSME_URL = "https://cdn.jsdelivr.net/npm/jsme-editor@2024.4.29/jsme.nocache.js"
 N_CONFORMERS = 10  # 描いた構造から作る配座の数。MMFF のエネルギーが一番低いものを使う
-MAX_Z = 83  # UMAのomolタスク（OMol25）が扱える元素は H〜Bi
+MAX_Z = 83  # OMol25 で学習したモデル（UMA の omol タスク、eSEN）が扱える元素は H〜Bi
 
 _uploads = {}  # 前回アップロードしたファイル（Cancel upload で使い回す）。キーごとに覚える
 
@@ -137,10 +137,10 @@ def check_elements(numbers):
     bad = sorted({chemical_symbols[z] if 0 < z < len(chemical_symbols) else "X"
                   for z in numbers if z < 1 or z > MAX_Z})
     if bad:
-        raise ColabUMAError(f"The structure has elements UMA cannot handle: {', '.join(bad)}",
-                            "UMA (omol) handles H–Bi (Z = 1–83). Remove those elements or use another method.",
-                            ja=f"UMAが扱えない元素が含まれています：{', '.join(bad)}",
-                            ja_hint="UMA（omol）が扱えるのは H〜Bi（原子番号1〜83）です。該当する元素を除くか、別の手法を使ってください。")
+        raise ColabUMAError(f"The structure has elements the model cannot handle: {', '.join(bad)}",
+                            "UMA (omol) and eSEN (OMol25) handle H–Bi (Z = 1–83). Remove those elements or use another method.",
+                            ja=f"モデルが扱えない元素が含まれています：{', '.join(bad)}",
+                            ja_hint="UMA（omol）と eSEN（OMol25）が扱えるのは H〜Bi（原子番号1〜83）です。該当する元素を除くか、別の手法を使ってください。")
 
 
 _FLOAT = re.compile(r"^[-+]?(\d+\.?\d*|\.\d+)([eEdD][-+]?\d+)?$")
