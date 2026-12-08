@@ -19,6 +19,9 @@ identifiers:
     value: 10.5281/zenodo.24035698
     description: All versions of ColabChem (resolves to the latest version)
   - type: doi
+    value: 10.5281/zenodo.24964523
+    description: ColabChem v0.5.0
+  - type: doi
     value: 10.5281/zenodo.24960926
     description: ColabChem v0.4.0
   - type: doi
