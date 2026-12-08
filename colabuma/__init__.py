@@ -3,4 +3,4 @@
 各ノートブック（ColabMLIP_Opt / ColabMLIP_Scan / ColabMLIP_Conf / ColabMLIP_TS / ColabMLIP_Workflow / ColabDFT_SPE / ColabDFT_ESP / ColabDFT_MO）は、
 フォームの値をこのパッケージの関数に渡すだけにしてある。
 """
-__version__ = "0.4.0"
+__version__ = "0.5.0"
