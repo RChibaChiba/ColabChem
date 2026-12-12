@@ -398,6 +398,14 @@ If you used DFT single points (ColabMLIP Opt, TS, Workflow, ColabDFT), also cite
 - PySCF (Q. Sun *et al.*, *J. Chem. Phys.* **153**, 024109 (2020))
 - GPU4PySCF (X. Wu *et al.*, arXiv:2404.09452 (2024))
 
+If you used ColabDFT Fukui, also cite:
+
+- R. G. Parr, W. Yang, *J. Am. Chem. Soc.* **106**, 4049–4050 (1984). (Fukui functions)
+- W. Yang, W. J. Mortier, *J. Am. Chem. Soc.* **108**, 5708–5711 (1986). (condensed Fukui functions)
+- C. Morell, A. Grand, A. Toro-Labbé, *J. Phys. Chem. A* **109**, 205–212 (2005). (dual descriptor, if you used Δf)
+- F. L. Hirshfeld, *Theor. Chim. Acta* **44**, 129–138 (1977). (Hirshfeld charges)
+- A. V. Marenich, S. V. Jerome, C. J. Cramer, D. G. Truhlar, *J. Chem. Theory Comput.* **8**, 527–541 (2012). (CM5 charges)
+
 ColabChem was developed with AI coding assistance (Claude Code).
 
 ## License

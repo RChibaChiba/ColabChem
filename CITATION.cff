@@ -9,10 +9,11 @@ abstract: >-
   transition state searches with the UMA, eSEN and AllScAIP machine learning
   potentials, and
   DFT single points with GPU4PySCF, including views of the electrostatic
-  potential and molecular orbitals.
+  potential and molecular orbitals, and Fukui functions with Hirshfeld and
+  CM5 charges.
 type: software
-version: 0.5.0
-date-released: "2026-12-08"
+version: 0.6.0
+date-released: "2026-12-12"
 doi: 10.5281/zenodo.24035698
 identifiers:
   - type: doi
@@ -181,6 +182,80 @@ references:
     end: 6988
     year: 2022
     doi: 10.1021/acs.jctc.2c00395
+  - type: article
+    title: "Density functional approach to the frontier-electron theory of chemical reactivity"
+    authors:
+      - family-names: Parr
+        given-names: Robert G.
+      - family-names: Yang
+        given-names: Weitao
+    journal: Journal of the American Chemical Society
+    volume: 106
+    start: 4049
+    end: 4050
+    year: 1984
+    doi: 10.1021/ja00326a036
+  - type: article
+    title: >-
+      The use of global and local molecular parameters for the analysis of
+      the gas-phase basicity of amines
+    authors:
+      - family-names: Yang
+        given-names: Weitao
+      - family-names: Mortier
+        given-names: Wilfried J.
+    journal: Journal of the American Chemical Society
+    volume: 108
+    start: 5708
+    end: 5711
+    year: 1986
+    doi: 10.1021/ja00279a008
+  - type: article
+    title: "New Dual Descriptor for Chemical Reactivity"
+    authors:
+      - family-names: Morell
+        given-names: Christophe
+      - family-names: Grand
+        given-names: André
+      - family-names: Toro-Labbé
+        given-names: Alejandro
+    journal: The Journal of Physical Chemistry A
+    volume: 109
+    start: 205
+    end: 212
+    year: 2005
+    doi: 10.1021/jp046577a
+  - type: article
+    title: "Bonded-atom fragments for describing molecular charge densities"
+    authors:
+      - family-names: Hirshfeld
+        given-names: F. L.
+    journal: Theoretica Chimica Acta
+    volume: 44
+    start: 129
+    end: 138
+    year: 1977
+    doi: 10.1007/BF00549096
+  - type: article
+    title: >-
+      Charge Model 5: An Extension of Hirshfeld Population Analysis for the
+      Accurate Description of Molecular Interactions in Gaseous and Condensed
+      Phases
+    authors:
+      - family-names: Marenich
+        given-names: Aleksandr V.
+      - family-names: Jerome
+        given-names: Steven V.
+      - family-names: Cramer
+        given-names: Christopher J.
+      - family-names: Truhlar
+        given-names: Donald G.
+    journal: Journal of Chemical Theory and Computation
+    volume: 8
+    start: 527
+    end: 541
+    year: 2012
+    doi: 10.1021/ct200866d
   - type: article
     title: "Recent developments in the PySCF program package"
     authors:
