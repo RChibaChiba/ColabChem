@@ -398,6 +398,14 @@ DFT の一点計算（ColabMLIP Opt、TS、Workflow、ColabDFT）を使った場
 - PySCF（Q. Sun *et al.*, *J. Chem. Phys.* **153**, 024109 (2020)）
 - GPU4PySCF（X. Wu *et al.*, arXiv:2404.09452 (2024)）
 
+ColabDFT Fukui を使った場合は、次も引用してください。
+
+- R. G. Parr, W. Yang, *J. Am. Chem. Soc.* **106**, 4049–4050 (1984).（Fukui 関数）
+- W. Yang, W. J. Mortier, *J. Am. Chem. Soc.* **108**, 5708–5711 (1986).（原子ごとの Fukui 関数）
+- C. Morell, A. Grand, A. Toro-Labbé, *J. Phys. Chem. A* **109**, 205–212 (2005).（二重記述子。Δf を使った場合）
+- F. L. Hirshfeld, *Theor. Chim. Acta* **44**, 129–138 (1977).（Hirshfeld 電荷）
+- A. V. Marenich, S. V. Jerome, C. J. Cramer, D. G. Truhlar, *J. Chem. Theory Comput.* **8**, 527–541 (2012).（CM5 電荷）
+
 ColabChem の開発には AI コーディング支援（Claude Code）を使いました。
 
 ## ライセンス
