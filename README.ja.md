@@ -375,7 +375,7 @@ ColabChem は、[ColabReaction](https://github.com/BILAB/ColabReaction)（東京
 
 論文で使う場合は、ColabChem に加えて、使った手法の文献も引用してください。ColabChem の引用情報は [CITATION.cff](CITATION.cff) にあり、GitHub のリポジトリページ右側の「Cite this repository」から APA や BibTeX の形式でコピーできます。
 
-- R. Chiba, ColabChem, Zenodo, https://doi.org/10.5281/zenodo.24035698（すべての版をまとめた DOI。版ごとの DOI は Zenodo のページにあり、v0.5.0 は 10.5281/zenodo.24964523、v0.4.0 は 10.5281/zenodo.24960926、v0.3.0 は 10.5281/zenodo.24035699）
+- R. Chiba, ColabChem, Zenodo, https://doi.org/10.5281/zenodo.24035698（すべての版をまとめた DOI。版ごとの DOI は Zenodo のページにあり、v0.6.0 は 10.5281/zenodo.25110383、v0.5.0 は 10.5281/zenodo.24964523、v0.4.0 は 10.5281/zenodo.24960926、v0.3.0 は 10.5281/zenodo.24035699）
 - A. H. Larsen *et al.*, *J. Phys.: Condens. Matter* **29**, 273002 (2017).（ASE。すべてのノートで使います）
 
 MLIP を使うノート（ColabMLIP）では、次も引用してください（MLIP を使わない ColabDFT では不要です）。
