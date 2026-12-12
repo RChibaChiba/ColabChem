@@ -377,4 +377,22 @@ def report(result, view):
     names = {"f+": "fukui_plus", "f-": "fukui_minus", "f0": "fukui_zero", "dual": "dual_descriptor"}
     for key, fname in names.items():
         files[f"{fname}.cube"] = cube_text(result["fields"][key], grid, numbers, coords, f"{FUNCTIONS[key]} (e/Bohr^3)")
+    files.update(gaussview_logs(result))
     return files, log
+
+
+def gaussview_logs(result):
+    """GaussView の電荷の色分けで見るための log。1つの量につき1つ（どれも Mulliken の欄に入れる）。"""
+    from .gaussian import property_log
+
+    res, c, atoms = result["res"], result["condensed"], result["atoms"]
+    n = res["N"]
+    method = f"{res['functional']}/{res['basis']} (gpu4pyscf)"
+    quantities = {"gv_hirshfeld": ("Hirshfeld charges (N electrons)", c["q"]),
+                  "gv_cm5": ("CM5 charges (N electrons)", c["cm5"]),
+                  "gv_fukui_minus": ("condensed Fukui f- (Hirshfeld)", c["f-"]),
+                  "gv_fukui_plus": ("condensed Fukui f+ (Hirshfeld)", c["f+"]),
+                  "gv_fukui_zero": ("condensed Fukui f0 (Hirshfeld)", c["f0"]),
+                  "gv_dual_descriptor": ("condensed dual descriptor f+ - f- (Hirshfeld)", c["dual"])}
+    return {f"{name}.log": property_log(atoms, values, quantity, n["energy"], method, n["charge"], n["multiplicity"])
+            for name, (quantity, values) in quantities.items()}

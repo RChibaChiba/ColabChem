@@ -304,6 +304,7 @@ xyz に複数の構造が入っている場合は先頭だけを計算します�
 |---|---|
 | `<出力名>_fukui.csv` | 原子ごとの Hirshfeld 電荷（N, N+1, N−1）、CM5 電荷（N）、f⁺、f⁻、f⁰、Δf |
 | `<出力名>_fukui_minus.cube`、`_fukui_plus.cube`、`_fukui_zero.cube`、`_dual_descriptor.cube` | 格子上の f⁻、f⁺、f⁰、Δf（e/Bohr³） |
+| `<出力名>_gv_cm5.log` など | GaussView の電荷の色分け（Results → Charge Distribution）で見るための log。`_gv_hirshfeld`、`_gv_cm5`、`_gv_fukui_minus`、`_gv_fukui_plus`、`_gv_fukui_zero`、`_gv_dual_descriptor` の6つ。GaussView は Hirshfeld・CM5 の欄を読まないので、どれも **Mulliken の欄に入れてある**（表示名は Mulliken になるが、中身はファイル名の量） |
 | `<出力名>_spe.xyz` | 計算した構造。コメント行に N 電子のエネルギーと計算条件 |
 | `<出力名>_dft.csv` | 3つの状態の DFT エネルギー |
 | `<出力名>_log.txt` | 入力条件、ソフトのバージョン、各状態のエネルギー、IP・EA・μ・η・ω、Fukui の大きい原子 |

@@ -304,6 +304,7 @@ If an xyz holds several structures, only the first is computed. Supported elemen
 |---|---|
 | `<output name>_fukui.csv` | Per atom: Hirshfeld charges (N, N+1, N−1), CM5 charge (N), f⁺, f⁻, f⁰, Δf |
 | `<output name>_fukui_minus.cube`, `_fukui_plus.cube`, `_fukui_zero.cube`, `_dual_descriptor.cube` | f⁻, f⁺, f⁰ and Δf on the grid (e/Bohr³) |
+| `<output name>_gv_cm5.log` etc. | Logs for the charge coloring of GaussView (Results → Charge Distribution): `_gv_hirshfeld`, `_gv_cm5`, `_gv_fukui_minus`, `_gv_fukui_plus`, `_gv_fukui_zero`, `_gv_dual_descriptor`. GaussView does not read the Hirshfeld and CM5 blocks, so each value is **in the Mulliken block** (GaussView calls it Mulliken, but it holds the quantity in the file name) |
 | `<output name>_spe.xyz` | The computed structure. Energy of the N state and settings in the comment line |
 | `<output name>_dft.csv` | DFT energies of the three states |
 | `<output name>_log.txt` | Input settings, software versions, energies of the states, IP, EA, μ, η, ω, atoms with the largest Fukui values |
