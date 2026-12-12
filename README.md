@@ -15,6 +15,7 @@
 | ColabDFT ESP | DFT single point and 3D view of the electrostatic potential (ESP) (no MLIP, no token needed) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_ESP_en.ipynb) |
 | ColabDFT MO | DFT single point and 3D view of molecular orbitals such as HOMO and LUMO (no MLIP, no token needed) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_MO_en.ipynb) |
 | ColabDFT Fukui | Fukui functions, Hirshfeld and CM5 charges and conceptual DFT indices from DFT with N and N±1 electrons (no MLIP, no token needed) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_Fukui_en.ipynb) |
+| ColabDFT UV | Excited states and UV-vis absorption spectrum by TD-DFT (no MLIP, no token needed) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_UV_en.ipynb) |
 
 Google Colab notebooks for geometry optimization, relaxed scans and transition state searches of molecules with Meta's machine learning potentials (MLIPs: **UMA** by default, also eSEN and AllScAIP). Open a notebook in Colab and choose "Run all". You only need a structure (xyz or Gaussian gjf), the charge and the spin multiplicity.
 
@@ -27,7 +28,8 @@ Each notebook comes in two versions with the same code: the English one (`<name>
 - Geometry optimization from an xyz file or a Gaussian input file (.gjf / .com) (LBFGS / BFGS / FIRE)
 - The optimization path is also written as a Gaussian log, so GaussView shows each step's structure and the energy profile
 - Vibrational analysis to check for imaginary frequencies (also written in the format of Gaussian's freq output, so GaussView can animate the modes)
-- DFT single point at the optimized structure (GPU4PySCF)
+- Thermochemistry from the frequencies (ZPE, H, S, G; RRHO and Grimme's quasi-RRHO)
+- DFT single point at the optimized structure (GPU4PySCF), optionally with an implicit solvent (SMD, IEF-PCM, C-PCM)
 - 3D view, energies (eV and Hartree), a convergence plot, and a ZIP of all results to download
 
 - Relaxed scans of a bond length, angle or dihedral, with optimizations before and after the scan ([ColabMLIP Scan](#colabmlip-scan))
@@ -38,6 +40,7 @@ Each notebook comes in two versions with the same code: the English one (`<name>
 - ESP of your own structure, colored on an electron density isosurface ([ColabDFT ESP](#colabdft-esp))
 - Molecular orbitals such as HOMO and LUMO of your own structure, shown as isosurfaces ([ColabDFT MO](#colabdft-mo))
 - Fukui functions of your own structure (which atoms electrophiles and nucleophiles attack) and Hirshfeld and CM5 charges ([ColabDFT Fukui](#colabdft-fukui))
+- Excited states and UV-vis absorption spectrum of your own structure by TD-DFT ([ColabDFT UV](#colabdft-uv))
 
 Not covered: a real IRC calculation (the simple IRC check in the TS notebook only displaces along the imaginary mode and optimizes), and periodic systems (crystals, surfaces).
 
@@ -78,14 +81,16 @@ For later runs, repeat steps 4–8. The install and the model load are skipped a
 | Convergence | loose (0.05) | fmax (eV/Å). loose 0.05 / normal 0.02 (about Gaussian's default) / tight 0.001 (about Gaussian's opt=tight) / custom |
 | Custom fmax | 0.05 | Used when "custom" is chosen for the convergence |
 | Max steps | 500 | |
-| Vibrational analysis | Off | If on, checks for imaginary frequencies after the optimization |
+| Vibrational analysis | Off | If on, checks for imaginary frequencies after the optimization and gives the thermochemistry (ZPE, H, S, G; see [Thermochemistry](#thermochemistry-zpe-h-s-g)) |
+| Temperature / standard state | 298.15 K / 1 atm | Conditions of the thermochemistry. 1 atm matches Gaussian's default; 1 mol/L is usual for reactions in solution (only the ΔG of reactions that change the number of molecules changes) |
 | DFT single point | Off | Computes the DFT energy at the optimized structure (GPU4PySCF, density fitting). The structure stays the MLIP one; it is not reoptimized with DFT |
 | Functional / basis set | B3LYP-D3(BJ) / def2-SVP | The default favors speed. ωB97M-V/def2-TZVPD is the level of theory of the MLIPs' training data (OMol25), but it is slow on a T4 |
+| Solvent / solvent model | none (gas phase) / SMD | Implicit solvent for DFT ([Solvent](#solvent-smd-pcm)) |
 | DFT time limit | 60 min | Time limit for the DFT single points (total over all structures). When it is exceeded, DFT is skipped and the MLIP results are saved. 0 means no limit ([DFT memory and time](#dft-memory-and-time)) |
 
 An xyz file holds one structure. If it holds several, only the first is used. Examples: [examples/example.xyz](examples/example.xyz) and [examples/example.gjf](examples/example.gjf).
 
-From a Gaussian input file (.gjf / .com / .gjc), **only the structure** is read. The route section (method, basis set, etc.) is ignored, and the charge and multiplicity come from the form (a note is shown if they differ from the gjf). Besides Cartesian coordinates, the reader handles the atom-type lines written by GaussView (`C-CA--0.1`), freeze flags, fragment labels and Z-matrices. If there is a `--Link1--`, the structure of the first job is used.
+From a Gaussian input file (.gjf / .com / .gjc), **only the structure** is read. The route section (method, basis set, etc.) is ignored, and the charge and multiplicity come from the form (a note is shown if they differ from the gjf). Besides Cartesian coordinates, the reader handles the atom-type lines written by GaussView (`C-CA--0.1`), freeze flags, fragment labels and Z-matrices. Freeze flags (such as `-1`) are only skipped: **atoms are not frozen** in the optimization (all atoms move). If there is a `--Link1--`, the structure of the first job is used.
 
 ### Models (UMA, eSEN and AllScAIP)
 
@@ -110,7 +115,7 @@ A warning is shown when a direct model is chosen. Logs, tables and the Gaussian-
 | `<output name>_traj.xyz` | All optimization steps (multi-structure xyz) |
 | `<output name>_log.txt` | Input settings, software versions, energy and fmax of each step |
 | `<output name>_freq.txt` | List of frequencies (when vibrational analysis is on) |
-| `<output name>_freq.log` | Frequencies and normal modes in the format of Gaussian's freq output (when vibrational analysis is on) |
+| `<output name>_freq.log` | Frequencies, normal modes and thermochemistry (RRHO) in the format of Gaussian's freq output (when vibrational analysis is on) |
 | `<output name>_dft.csv` | DFT single point energy (when DFT single point is on) |
 
 ## ColabMLIP Scan
@@ -202,8 +207,11 @@ Give the reactant and the product as two files (xyz or gjf) with **the same atom
 | `dmf_max_iter` | 300 | Maximum DMF iterations |
 | `ts_exact_hessian` | On | Builds Sella's initial Hessian by numerical differentiation (6N force calls) |
 | `check_connection` | On | Simple IRC check |
+| `run_thermo` | Off | Also computes the reactant and product frequencies and gives ΔG‡ ([Thermochemistry](#thermochemistry-zpe-h-s-g)). The TS thermochemistry is shown even when off |
+| `temperature` / `standard_state` | 298.15 / 1 atm | Temperature (K) and standard state of the thermochemistry |
 | `run_dft` | On | DFT single points |
 | `dft_functional` / `dft_basis` | B3LYP-D3(BJ) / def2-SVP | The default favors speed. ωB97M-V/def2-TZVPD is the level of theory of the MLIPs' training data (OMol25), but it is slow on a T4 |
+| `dft_solvent` / `dft_solvent_model` | none (gas phase) / SMD | Solvent for DFT ([Solvent](#solvent-smd-pcm)) |
 | `dft_time_limit` | 60 | Time limit for DFT (minutes, total of reactant, TS and product). 0 means no limit |
 | `gaussian_route` | `# opt=(ts,calcfc,noeigentest) freq b3lyp/def2svp empiricaldispersion=gd3bj` | Route line of the Gaussian gjf in the ZIP |
 
@@ -216,7 +224,11 @@ Give the reactant and the product as two files (xyz or gjf) with **the same atom
 | `<output name>_dmf_init.xyz`, `_ts_guess.xyz` | FB-ENM initial path, highest point of DMF |
 | `<output name>_reactant.xyz` / `_product.xyz` | End points (with `_opt.log` when they were optimized) |
 | `<output name>_irc_minus.xyz` / `_irc_plus.xyz` | Structures reached by the simple IRC check |
+| `<output name>_reactant_freq.log` / `_product_freq.log` (and `.txt`) | Frequencies and thermochemistry of the reactant and product (with `run_thermo` on) |
+| `<output name>_dmf_intermediate.xyz` | Structure at a dip of the DMF path (a possible intermediate; only when there is a dip) |
 | `<output name>_dft.csv` | DFT single point energies |
+
+If the DMF path has a dip at least 2 kcal/mol below the barriers on both sides, a note says the reaction may be stepwise (through an intermediate). DMF links the reactant and the product with one path, so with an intermediate the TS found is only one of the steps. Then optimize the structure at the dip (`_dmf_intermediate.xyz`) to get the intermediate, and search the TS of each step separately: reactant → intermediate and intermediate → product. For a reaction that forms bonds one at a time, you can also scan that bond in ColabMLIP Scan and start "TS guess (Sella only)" from the highest point.
 
 The TS found is a TS on the MLIP potential energy surface. The DFT single points use the MLIP structures, so finally run a DFT TS optimization and IRC (for example with the gjf). On the first run, the install takes a few minutes longer because IPOPT (cyipopt), needed by DMF, is built.
 
@@ -230,7 +242,8 @@ Colab gives each notebook its own session (its own machine). If you go ColabMLIP
 - To redo only part of the run, edit the form and run from that cell down (**Runtime → Run after**). The install and the model load are skipped
 - All stages go into a single ZIP
 - After the transition state stage, a plot overlays the DMF path, TS guess, Sella TS and product on the scan's energy curve. The x axis is the scanned coordinate measured in each structure
-- DFT single points are off by default (turn on `run_dft`). The time limit `dft_time_limit` works as in the TS notebook
+- DFT single points are off by default (turn on `run_dft`). The time limit `dft_time_limit` and the solvent work as in the TS notebook
+- With the vibrational analysis of the optimization stage (`run_vibrations`) on, the thermochemistry is shown. The transition state stage always shows the TS thermochemistry; with `run_thermo` on, it also computes the reactant and product frequencies and gives ΔG‡ (the reactant frequencies from the optimization stage are reused when available)
 - The ZIP contains Gaussian gjf files for the TS (`_ts.gjf`, route line `gaussian_route`) and the IRC (`_irc.gjf`, route line `gaussian_irc_route`). Both use the MLIP TS structure
 
 ## ColabDFT SPE
@@ -242,6 +255,7 @@ Colab gives each notebook its own session (its own machine). If you go ColabMLIP
 | Charge / spin multiplicity | 0 / 1 | Taken from the form, not from the gjf. Multiplicity 1 uses RKS, others UKS |
 | Functional | B3LYP-D3(BJ) | ωB97M-V / B3LYP-D3(BJ) / PBE0-D3(BJ) / M06-2X / r2SCAN-D4 |
 | Basis set | def2-SVP | def2-SVP / def2-TZVP / def2-TZVPD |
+| Solvent / solvent model | none (gas phase) / SMD | Implicit solvent ([Solvent](#solvent-smd-pcm)) |
 
 If an xyz holds several structures, only the first is computed. Supported elements are H–Rn (atomic numbers 1–86).
 
@@ -309,6 +323,49 @@ If an xyz holds several structures, only the first is computed. Supported elemen
 | `<output name>_dft.csv` | DFT energies of the three states |
 | `<output name>_log.txt` | Input settings, software versions, energies of the states, IP, EA, μ, η, ω, atoms with the largest Fukui values |
 
+## ColabDFT UV
+
+[ColabDFT_UV_en.ipynb](ColabDFT_UV_en.ipynb) runs a DFT single point on the input structure as it is, then computes excited states by **TD-DFT (or TDA)**, and shows a table of excitation energies, oscillator strengths and main transitions, and the UV-vis absorption spectrum. It does not optimize the structure, and needs neither an MLIP nor a token. The charge, multiplicity, basis set and solvent items are the same as in [ColabDFT SPE](#colabdft-spe); CAM-B3LYP (long-range corrected, better for charge-transfer excitations) is also offered as a functional.
+
+| Item | Default | Description |
+|---|---|---|
+| `input_mode` | file | "file" picks an xyz or gjf. "draw" opens the structure editor (JSME), as in [ColabDFT ESP](#colabdft-esp) |
+| `td_method` | TDDFT | TDDFT (full linear response, as Gaussian's TD) or TDA (Tamm–Dancoff approximation; more stable, a little faster) |
+| `n_states` | 20 | Number of excited states (1–100). More states reach shorter wavelengths |
+| `peak_width` | 0.4 | Peak width σ of the spectrum (eV, half width at 1/e), GaussView's default |
+| `wavelength_min` / `wavelength_max` | 200 / 800 | Wavelength range of the plot (nm) |
+
+The spectrum is the sum of Gaussian functions weighted by the oscillator strengths (the same formula as GaussView; ε in L mol⁻¹ cm⁻¹). Closed shells use RKS and only singlet excitations; open shells use UKS. With a solvent, the excitations use non-equilibrium solvation (the optical dielectric constant). The VV10 part of ωB97M-V is not included in the excitations.
+
+| File | Contents |
+|---|---|
+| `<output name>_uv_states.csv` | Energy (eV), wavelength (nm), oscillator strength, convergence and main transitions of each excited state |
+| `<output name>_uv_spectrum.csv` | The plotted spectrum (wavelength and ε) |
+| `<output name>_uv.log` | Excited states in the format of Gaussian's TD output. GaussView shows the spectrum under Results → UV-VIS (not the result of a Gaussian calculation) |
+| `<output name>_spe.xyz` | The computed structure. Ground-state energy and settings in the comment line |
+| `<output name>_dft.csv` | Ground-state DFT energy |
+| `<output name>_log.txt` | Input settings, software versions, all excited states |
+
+## Solvent (SMD, PCM)
+
+In the notebooks that use DFT, `dft_solvent` (solvent) and `dft_solvent_model` (solvent model) in the form add an implicit solvent (GPU4PySCF). The default is the gas phase.
+
+- **SMD** (default): includes the full solvation free energy (electrostatics plus cavity, dispersion and related terms), so it suits solvation energies and reaction and activation energies in solution
+- **IEF-PCM / C-PCM**: electrostatics only. The dielectric constant comes from the same database as SMD (Minnesota Solvent Descriptor Database)
+- The structures stay as they are (the MLIP works in the gas phase). They are not reoptimized in the solvent
+- A solvent adds some memory and time, depending on the number of surface points
+- Solvents work only with gpu4pyscf on a GPU
+
+## Thermochemistry (ZPE, H, S, G)
+
+With a vibrational analysis, thermochemical corrections are computed from the MLIP frequencies (`run_vibrations` in ColabMLIP Opt and Workflow, and the transition state in TS and Workflow). Both the RRHO values (ideal gas, rigid rotor, harmonic oscillator, as in Gaussian's freq) and Grimme's **quasi-RRHO** values, which move the entropy of low modes (below about 100 cm⁻¹) toward that of a free rotor, are given. For molecules with many low modes, such as a catalyst with a substrate, quasi-RRHO gives more reliable ΔG, so ΔG‡ and the like use quasi-RRHO.
+
+- With DFT on, **G = E(DFT) + G correction (MLIP, quasi-RRHO)** and ΔG and ΔG‡ are shown too (the usual "high-level single point + low-level thermal correction" scheme)
+- The Thermochemistry block of `_freq.log` has the RRHO values in Gaussian's format (the quasi-RRHO values are in `log.txt`)
+- The standard state is 1 atm (Gaussian's default) or 1 mol/L. With 1 mol/L, the G of every molecule rises by RT ln(24.46) ≈ 1.89 kcal/mol (298 K); the ΔG of reactions that keep the number of molecules does not change
+- Imaginary frequencies with |ν| ≥ 20 cm⁻¹ (such as the reaction coordinate of a TS) are left out. Smaller ones are treated as numerical noise and counted as real frequencies of the same size
+- The symmetry number is taken as 1 (for a symmetric molecule, G is lower by RT ln σ). The translational mass uses average atomic masses
+
 ## DFT memory and time
 
 In the MLIP notebooks (ColabMLIP Opt, TS and Workflow), if the DFT single points fail, **only DFT is skipped and the notebook goes on to save the MLIP results**. The reason is shown as a note and written to `log.txt`. Energies of the structures that finished before the failure are kept in `dft.csv`.
@@ -323,7 +380,7 @@ DFT is skipped when:
 
 **Memory warnings:** when memory looks tight, a note is shown in the structure preparation cell (before the MLIP calculations start) and in the DFT cell. The size of the three-center integrals is an upper bound; it is often smaller in practice because small integrals are screened out. As a guide, on a T4 (15 GB GPU, about 12 GB CPU memory), for a molecule of about 80 atoms, def2-SVP fits in GPU memory, while def2-TZVP and larger are expected to exceed CPU memory too, so DFT is skipped.
 
-ColabDFT SPE, ESP, MO and Fukui exist to run DFT, so they do not skip it. They only show a note when memory looks tight.
+ColabDFT SPE, ESP, MO, Fukui and UV exist to run DFT, so they do not skip it. They only show a note when memory looks tight.
 
 About Colab timeouts:
 
@@ -347,6 +404,8 @@ Notebook cells only take the form values and call functions. The calculations li
 | `esp.py` | Electron density and ESP on a grid, cube output, isosurface view |
 | `mo.py`, `mo_explorer.html` | Molecular orbitals on a grid, orbital energies, clickable level diagram with positive and negative isosurfaces |
 | `fukui.py` | DFT with N and N±1 electrons, Hirshfeld analysis, CM5 charges, Fukui functions and conceptual DFT indices |
+| `uv.py` | TD-DFT (TDA) excited states, main transitions, UV-vis spectrum |
+| `thermo.py` | Thermochemical corrections from frequencies (RRHO, quasi-RRHO) |
 | `gaussian.py` | Writing Gaussian logs (opt / scan / freq / path) and gjf files |
 | `output.py` | log.txt and the ZIP |
 
@@ -398,6 +457,22 @@ If you used DFT single points (ColabMLIP Opt, TS, Workflow, ColabDFT), also cite
 - PySCF (Q. Sun *et al.*, *J. Chem. Phys.* **153**, 024109 (2020))
 - GPU4PySCF (X. Wu *et al.*, arXiv:2404.09452 (2024))
 
+If you used a solvent, also cite the model you used:
+
+- A. V. Marenich, C. J. Cramer, D. G. Truhlar, *J. Phys. Chem. B* **113**, 6378–6396 (2009). (SMD)
+- E. Cancès, B. Mennucci, J. Tomasi, *J. Chem. Phys.* **107**, 3032–3041 (1997). (IEF-PCM)
+- V. Barone, M. Cossi, *J. Phys. Chem. A* **102**, 1995–2001 (1998). (C-PCM)
+
+If you used the thermochemistry (quasi-RRHO), also cite:
+
+- S. Grimme, *Chem. Eur. J.* **18**, 9955–9964 (2012).
+
+If you used ColabDFT UV, also cite:
+
+- M. E. Casida, in *Recent Advances in Density Functional Methods, Part I*, D. P. Chong (ed.), World Scientific, 155–192 (1995). (linear-response TD-DFT)
+- S. Hirata, M. Head-Gordon, *Chem. Phys. Lett.* **314**, 291–299 (1999). (TDA, if used)
+- T. Yanai, D. P. Tew, N. C. Handy, *Chem. Phys. Lett.* **393**, 51–57 (2004). (CAM-B3LYP, if used)
+
 If you used ColabDFT Fukui, also cite:
 
 - R. G. Parr, W. Yang, *J. Am. Chem. Soc.* **106**, 4049–4050 (1984). (Fukui functions)
@@ -432,7 +507,7 @@ This repository does not include the software below. When a notebook runs, it is
 | [cuTENSOR](https://developer.nvidia.com/cutensor) (`cutensor-cu12`) | Opt, TS, Workflow (DFT), ColabDFT | NVIDIA proprietary license |
 | [PySCF](https://github.com/pyscf/pyscf) | Opt, TS, Workflow (DFT), ColabDFT | Apache-2.0 |
 | [pyscf-dispersion](https://github.com/pyscf/dispersion) | Opt, TS, Workflow (DFT), ColabDFT | Apache-2.0 |
-| [RDKit](https://github.com/rdkit/rdkit) | ColabDFT ESP, MO and Fukui (only with the draw input) | BSD-3-Clause |
-| [JSME](https://jsme-editor.github.io/) (structure editor; not installed, the browser loads it from jsDelivr when shown) | ColabDFT ESP, MO and Fukui (only with the draw input) | BSD-3-Clause |
+| [RDKit](https://github.com/rdkit/rdkit) | ColabDFT ESP, MO, Fukui and UV (only with the draw input) | BSD-3-Clause |
+| [JSME](https://jsme-editor.github.io/) (structure editor; not installed, the browser loads it from jsDelivr when shown) | ColabDFT ESP, MO, Fukui and UV (only with the draw input) | BSD-3-Clause |
 
 These licenses are as stated by each package's distribution (PyPI and Ubuntu packages) as of November 2026. Libraries they depend on (PyTorch, NumPy, SciPy, etc.) are installed as well. Check each distribution for the exact terms.

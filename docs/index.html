@@ -243,6 +243,16 @@ footer p { margin: 0 0 6px; }
           </dl>
           <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_Fukui.ipynb" aria-label="ColabDFT Fukui を Colab で開く">Colab で開く</a>
         </article>
+        <article class="card">
+          <div><span class="tag">トークン不要</span></div>
+          <h3>ColabDFT UV</h3>
+          <p>入力した構造のまま DFT と TD-DFT を行い、励起エネルギー・振動子強度・主な遷移と、UV-vis 吸収スペクトルを出します。溶媒（SMD・PCM）も入れられます。</p>
+          <dl>
+            <dt>入力</dt><dd>xyz または gjf を1つ。エディタで構造を描いても入力できます</dd>
+            <dt>主な出力</dt><dd>励起状態の表、吸収スペクトルの図と CSV、GaussView で開ける TD の log</dd>
+          </dl>
+          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_UV.ipynb" aria-label="ColabDFT UV を Colab で開く">Colab で開く</a>
+        </article>
       </div>
     </section>
 
@@ -260,6 +270,7 @@ footer p { margin: 0 0 6px; }
             <tr><td>手元の構造の静電ポテンシャルを見たい</td><td>ColabDFT ESP</td></tr>
             <tr><td>手元の構造の HOMO・LUMO を見たい</td><td>ColabDFT MO</td></tr>
             <tr><td>どの原子が求電子剤・求核剤に攻撃されやすいか（Fukui 関数）、原子電荷を知りたい</td><td>ColabDFT Fukui</td></tr>
+            <tr><td>UV-vis 吸収スペクトル（励起状態）を計算したい</td><td>ColabDFT UV</td></tr>
           </tbody>
         </table>
       </div>
@@ -292,7 +303,7 @@ footer p { margin: 0 0 6px; }
         <li>ファイル選択ボタンが出たら構造ファイルを選ぶ。あとは放置できます</li>
         <li>結果を確認し、ZIP をダウンロードする</li>
       </ol>
-      <p>ColabDFT ESP、MO、Fukui では、フォームの入力（<code>input_mode</code>）を「draw」にすると、ファイルの代わりに構造エディタ（JSME）が出ます。描いて「Use this structure」を押せば、水素を付けて 3D にしてから計算します。</p>
+      <p>ColabDFT ESP、MO、Fukui、UV では、フォームの入力（<code>input_mode</code>）を「draw」にすると、ファイルの代わりに構造エディタ（JSME）が出ます。描いて「Use this structure」を押せば、水素を付けて 3D にしてから計算します。</p>
       <p>ノートのフォーム・メッセージ・ログは英語です。エラーには日本語の説明も出ます。各項目の説明は <a href="https://github.com/RChibaChiba/ColabChem/blob/main/README.ja.md">README</a> にあります。</p>
       <div class="note">
         <strong>初回のみ（ColabDFT 以外）：</strong>

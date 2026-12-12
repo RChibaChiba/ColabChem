@@ -243,6 +243,16 @@ footer p { margin: 0 0 6px; }
           </dl>
           <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_Fukui_en.ipynb" aria-label="Open ColabDFT Fukui in Colab">Open in Colab</a>
         </article>
+        <article class="card">
+          <div><span class="tag">No token</span></div>
+          <h3>ColabDFT UV</h3>
+          <p>DFT and TD-DFT on the structure as given: excitation energies, oscillator strengths, main transitions and the UV-vis absorption spectrum. An implicit solvent (SMD, PCM) can be added.</p>
+          <dl>
+            <dt>Input</dt><dd>One xyz or gjf file, or a structure drawn in the editor</dd>
+            <dt>Main output</dt><dd>Table of excited states, plot and CSV of the spectrum, TD log that GaussView opens</dd>
+          </dl>
+          <a class="open" href="https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_UV_en.ipynb" aria-label="Open ColabDFT UV in Colab">Open in Colab</a>
+        </article>
       </div>
     </section>
 
@@ -260,6 +270,7 @@ footer p { margin: 0 0 6px; }
             <tr><td>See the electrostatic potential of your own structure</td><td>ColabDFT ESP</td></tr>
             <tr><td>See the HOMO and LUMO of your own structure</td><td>ColabDFT MO</td></tr>
             <tr><td>Find which atoms electrophiles and nucleophiles attack (Fukui functions), or atomic charges</td><td>ColabDFT Fukui</td></tr>
+            <tr><td>Compute a UV-vis absorption spectrum (excited states)</td><td>ColabDFT UV</td></tr>
           </tbody>
         </table>
       </div>
@@ -292,7 +303,7 @@ footer p { margin: 0 0 6px; }
         <li>When the file selection button appears, pick your structure file. You can leave it running after that</li>
         <li>Check the results and download the ZIP</li>
       </ol>
-      <p>In ColabDFT ESP, MO and Fukui, setting <code>input_mode</code> in the form to draw shows a structure editor (JSME) instead of the file selection. Draw the molecule and press "Use this structure": hydrogens are added and a 3D structure is made before the calculation.</p>
+      <p>In ColabDFT ESP, MO, Fukui and UV, setting <code>input_mode</code> in the form to draw shows a structure editor (JSME) instead of the file selection. Draw the molecule and press "Use this structure": hydrogens are added and a 3D structure is made before the calculation.</p>
       <p>The forms, messages and logs in the notebooks are in English; error messages also show Japanese. The <a href="https://github.com/RChibaChiba/ColabChem/blob/main/README.md">English README</a> explains every form item.</p>
       <div class="note">
         <strong>First time only (all but ColabDFT):</strong>

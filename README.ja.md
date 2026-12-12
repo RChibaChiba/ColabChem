@@ -15,6 +15,7 @@
 | ColabDFT ESP | DFT一点計算と静電ポテンシャル（ESP）の3D表示（MLIPもトークンも不要） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_ESP.ipynb) |
 | ColabDFT MO | DFT一点計算と分子軌道（HOMO・LUMO など）の3D表示（MLIPもトークンも不要） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_MO.ipynb) |
 | ColabDFT Fukui | N・N±1 の DFT から Fukui 関数、Hirshfeld・CM5 電荷、概念DFTの指標（MLIPもトークンも不要） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_Fukui.ipynb) |
+| ColabDFT UV | TD-DFT による励起状態と UV-vis 吸収スペクトル（MLIPもトークンも不要） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_UV.ipynb) |
 
 Google Colabで開いて「すべて実行」するだけで、Metaの機械学習ポテンシャル（MLIP。既定は **UMA**、ほかに eSEN・AllScAIP）を使って分子の構造最適化、緩和スキャン、遷移状態探索ができるノートブックです。xyz か Gaussian の gjf で構造を入れて、電荷とスピン多重度を指定するだけで使えます。
 
@@ -27,7 +28,8 @@ Google Colabで開いて「すべて実行」するだけで、Metaの機械学�
 - xyz ファイル、Gaussian の入力ファイル（.gjf / .com）からの構造最適化（LBFGS / BFGS / FIRE）
 - 最適化の経路を Gaussian の log 形式でも出力（GaussView で各ステップの構造とエネルギー変化を確認できる）
 - 振動計算で虚振動の有無を確認（振動数は Gaussian の freq 出力の書式でも出力し、GaussView でモードを見られる）
-- 最適化した構造での DFT の一点計算（GPU4PySCF）
+- 振動数から熱化学の補正（ZPE・H・S・G。RRHO と Grimme の quasi-RRHO）を計算
+- 最適化した構造での DFT の一点計算（GPU4PySCF）。連続誘電体の溶媒（SMD・IEF-PCM・C-PCM）も入れられる
 - 3D表示、エネルギー（eV・Hartree）、収束グラフの表示と、結果一式のZIPダウンロード
 
 - 結合長・角度・二面角の緩和スキャンと、スキャン前後の最適化（[ColabMLIP Scan](#colabmlip-scan)）
@@ -38,6 +40,7 @@ Google Colabで開いて「すべて実行」するだけで、Metaの機械学�
 - 手元の構造の静電ポテンシャル（ESP）を等密度面に色付けして表示（[ColabDFT ESP](#colabdft-esp)）
 - 手元の構造の HOMO・LUMO などの分子軌道を等値面で表示（[ColabDFT MO](#colabdft-mo)）
 - 手元の構造の Fukui 関数（どの原子が求電子剤・求核剤に攻撃されやすいか）と Hirshfeld・CM5 電荷（[ColabDFT Fukui](#colabdft-fukui)）
+- 手元の構造の TD-DFT による励起状態と UV-vis 吸収スペクトル（[ColabDFT UV](#colabdft-uv)）
 
 対象外：IRC そのもの（TS ノートの簡易IRCは、虚振動の向きにずらして最適化するだけ）、周期系（結晶・表面）の最適化
 
@@ -78,14 +81,16 @@ Google Colabで開いて「すべて実行」するだけで、Metaの機械学�
 | 収束判定 | loose (0.05) | fmax（eV/Å）。loose 0.05 / normal 0.02（Gaussian の既定と同程度）/ tight 0.001（Gaussian の opt=tight と同程度）/ custom |
 | custom の fmax | 0.05 | 収束判定で「custom」を選んだときに使用 |
 | 最大ステップ数 | 500 | |
-| 振動計算 | オフ | オンなら最適化後に虚振動の有無を確認 |
+| 振動計算 | オフ | オンなら最適化後に虚振動の有無を確認し、熱化学の補正（ZPE・H・S・G）も出す（[熱化学](#熱化学zpehsg)） |
+| 温度 / 標準状態 | 298.15 K / 1 atm | 熱化学の条件。1 atm は Gaussian の既定と同じ。溶液の反応では 1 mol/L がふつう（分子の数が変わる反応の ΔG だけが変わる） |
 | DFT 一点計算 | オフ | 最適化した構造で DFT のエネルギーを計算する（GPU4PySCF、密度フィッティング）。MLIP の構造のままで、DFT で最適化し直すものではない |
 | 汎関数 / 基底関数 | B3LYP-D3(BJ) / def2-SVP | 既定は計算の速さを優先。ωB97M-V/def2-TZVPD が MLIP の学習データ（OMol25）と同じ計算レベルだが、T4 では時間がかかる |
+| 溶媒 / 溶媒モデル | なし（気相）/ SMD | DFT の連続誘電体の溶媒（[溶媒](#溶媒smdpcm)） |
 | DFT の時間の上限 | 60 分 | DFT 一点計算にかける時間の上限（全構造の合計）。超えたら DFT を飛ばして MLIP の結果を保存する。0 なら上限なし（[DFT のメモリと時間](#dft-のメモリと時間)） |
 
 xyzファイルは1ファイル1構造です。複数の構造が入っている場合は先頭だけを使います。サンプルは [examples/example.xyz](examples/example.xyz) と [examples/example.gjf](examples/example.gjf) にあります。
 
-Gaussianの入力ファイル（拡張子 .gjf / .com / .gjc）からは**構造だけ**を読み込みます。ルートセクション（計算方法・基底関数など）は無視し、電荷と多重度はフォームの値を使います（gjfの値と違うときは注意を表示します）。デカルト座標のほか、GaussViewが書く原子タイプ付きの行（`C-CA--0.1`）や凍結フラグ、フラグメント指定、Z-matrix にも対応しています。`--Link1--` がある場合は最初のジョブの構造を使います。
+Gaussianの入力ファイル（拡張子 .gjf / .com / .gjc）からは**構造だけ**を読み込みます。ルートセクション（計算方法・基底関数など）は無視し、電荷と多重度はフォームの値を使います（gjfの値と違うときは注意を表示します）。デカルト座標のほか、GaussViewが書く原子タイプ付きの行（`C-CA--0.1`）や凍結フラグ、フラグメント指定、Z-matrix も読み込めます。ただし凍結フラグ（`-1` など）は読み飛ばすだけで、**原子を固定した最適化にはなりません**（すべての原子を動かして最適化します）。`--Link1--` がある場合は最初のジョブの構造を使います。
 
 ### モデル（UMA・eSEN・AllScAIP）
 
@@ -110,7 +115,7 @@ direct のモデルを選ぶと注意を表示します。ログ・表・Gaussia
 | `<出力名>_traj.xyz` | 最適化の全ステップ（複数構造xyz） |
 | `<出力名>_log.txt` | 入力条件、ソフトのバージョン、各ステップのエネルギーと fmax |
 | `<出力名>_freq.txt` | 振動数の一覧（振動計算オンのとき） |
-| `<出力名>_freq.log` | 振動数と基準振動を Gaussian の freq 出力の書式で書いたもの（振動計算オンのとき） |
+| `<出力名>_freq.log` | 振動数と基準振動、熱化学（RRHO）を Gaussian の freq 出力の書式で書いたもの（振動計算オンのとき） |
 | `<出力名>_dft.csv` | DFT 一点計算のエネルギー（DFT 一点計算オンのとき） |
 
 ## ColabMLIP Scan
@@ -202,8 +207,11 @@ direct のモデルを選ぶと注意を表示します。ログ・表・Gaussia
 | `dmf_max_iter` | 300 | DMF の最大反復回数 |
 | `ts_exact_hessian` | オン | Sella の最初のヘシアンを数値微分で作る（力の計算 6N 回） |
 | `check_connection` | オン | 簡易IRC |
+| `run_thermo` | オフ | 反応物・生成物の振動も計算して ΔG‡ を出す（[熱化学](#熱化学zpehsg)）。TS の熱化学はオフでも出す |
+| `temperature` / `standard_state` | 298.15 / 1 atm | 熱化学の温度（K）と標準状態 |
 | `run_dft` | オン | DFT の一点計算 |
 | `dft_functional` / `dft_basis` | B3LYP-D3(BJ) / def2-SVP | 既定は計算の速さを優先。ωB97M-V/def2-TZVPD が MLIP の学習データ（OMol25）と同じ計算レベルだが、T4 では時間がかかる |
+| `dft_solvent` / `dft_solvent_model` | なし（気相）/ SMD | DFT の溶媒（[溶媒](#溶媒smdpcm)） |
 | `dft_time_limit` | 60 | DFT にかける時間の上限（分、反応物・TS・生成物の合計）。0 なら上限なし |
 | `gaussian_route` | `# opt=(ts,calcfc,noeigentest) freq b3lyp/def2svp empiricaldispersion=gd3bj` | ZIP に入れる Gaussian 用 gjf のルート行 |
 
@@ -216,7 +224,11 @@ direct のモデルを選ぶと注意を表示します。ログ・表・Gaussia
 | `<出力名>_dmf_init.xyz`、`_ts_guess.xyz` | FB-ENM の初期経路、DMF の最高点 |
 | `<出力名>_reactant.xyz` / `_product.xyz` | 端点（最適化したときは `_opt.log` も） |
 | `<出力名>_irc_minus.xyz` / `_irc_plus.xyz` | 簡易IRCで落ちた構造 |
+| `<出力名>_reactant_freq.log` / `_product_freq.log`（`.txt` も） | 反応物・生成物の振動数と熱化学（`run_thermo` オンのとき） |
+| `<出力名>_dmf_intermediate.xyz` | DMF の経路の谷の構造（中間体の候補。谷があったとき） |
 | `<出力名>_dft.csv` | DFT 一点計算のエネルギー |
+
+DMF の経路に、両側の山より 2 kcal/mol 以上低い谷があるときは、段階的な反応（中間体を経る）かもしれないと注意を出します。DMF は反応物から生成物までを1本の経路でつなぐので、中間体があると、見つかる TS は途中の1段階だけになります。そのときは谷の構造（`_dmf_intermediate.xyz`）を最適化して中間体にし、反応物 → 中間体、中間体 → 生成物に分けて TS を探してください。結合が1本ずつ順にできる反応なら、ColabMLIP Scan でその結合をスキャンし、最高点から「TS guess (Sella only)」で TS を探す方法もあります。
 
 見つかる TS は MLIP のポテンシャル面の TS です。DFT の一点計算は MLIP の構造のままなので、最終的には gjf などで DFT の TS 最適化と IRC を行ってください。初回は DMF に必要な IPOPT（cyipopt）をビルドするため、インストールに数分余分にかかります。
 
@@ -230,7 +242,8 @@ Colab ではノートごとに別のセッション（別のマシン）が割�
 - 途中の段階だけやり直したいときは、フォームを直してそのセルから下を実行する（**ランタイム → 以降のセルを実行**）。インストールとモデル読み込みはスキップされる
 - 結果は全段階を1つの ZIP にまとめる
 - 遷移状態の段階の後に、スキャンのエネルギー曲線に DMF の経路・TS の初期構造・Sella の TS・生成物を重ねた図を出す。横軸はそれぞれの構造でスキャンした座標を測った値
-- DFT の一点計算は既定でオフ（`run_dft` をオンにすると計算する）。時間の上限 `dft_time_limit` は TS と同じ
+- DFT の一点計算は既定でオフ（`run_dft` をオンにすると計算する）。時間の上限 `dft_time_limit` と溶媒は TS と同じ
+- 最適化の段階で振動計算（`run_vibrations`）をオンにすると、熱化学の補正も出す。遷移状態の段階では TS の熱化学をいつも出し、`run_thermo` をオンにすると反応物・生成物の振動も計算して ΔG‡ を出す（反応物の振動は最適化の段階で計算していればそれを使う）
 - ZIP には Gaussian 用の TS の gjf（`_ts.gjf`、ルート行は `gaussian_route`）と IRC の gjf（`_irc.gjf`、ルート行は `gaussian_irc_route`）が入る。どちらも構造は MLIP の TS
 
 ## ColabDFT SPE
@@ -242,6 +255,7 @@ Colab ではノートごとに別のセッション（別のマシン）が割�
 | 電荷 / スピン多重度 | 0 / 1 | gjf に書かれた値ではなくフォームの値を使う。多重度1は RKS、それ以外は UKS |
 | 汎関数 | B3LYP-D3(BJ) | ωB97M-V / B3LYP-D3(BJ) / PBE0-D3(BJ) / M06-2X / r2SCAN-D4 |
 | 基底関数 | def2-SVP | def2-SVP / def2-TZVP / def2-TZVPD |
+| 溶媒 / 溶媒モデル | なし（気相）/ SMD | 連続誘電体の溶媒（[溶媒](#溶媒smdpcm)） |
 
 xyz に複数の構造が入っている場合は先頭だけを計算します。扱える元素は H〜Rn（原子番号1〜86）です。
 
@@ -309,6 +323,49 @@ xyz に複数の構造が入っている場合は先頭だけを計算します�
 | `<出力名>_dft.csv` | 3つの状態の DFT エネルギー |
 | `<出力名>_log.txt` | 入力条件、ソフトのバージョン、各状態のエネルギー、IP・EA・μ・η・ω、Fukui の大きい原子 |
 
+## ColabDFT UV
+
+[ColabDFT_UV.ipynb](ColabDFT_UV.ipynb) は、入力した構造のまま DFT の一点計算を行い、続けて **TD-DFT（または TDA）** で励起状態を求めて、励起エネルギー・振動子強度・主な遷移の表と UV-vis 吸収スペクトルを出すノートです。構造の最適化はせず、MLIP もトークンもいりません。電荷、多重度、基底関数、溶媒の項目は [ColabDFT SPE](#colabdft-spe) と同じで、汎関数には CAM-B3LYP（長距離補正。電荷移動の励起に向く）も選べます。
+
+| 項目 | 既定値 | 説明 |
+|---|---|---|
+| `input_mode` | file | 「file」は xyz・gjf を選ぶ。「draw」は構造エディタ（JSME）で描く（[ColabDFT ESP](#colabdft-esp) と同じ） |
+| `td_method` | TDDFT | TDDFT（Gaussian の TD と同じ線形応答）か TDA（Tamm–Dancoff 近似。安定で少し速い） |
+| `n_states` | 20 | 求める励起状態の数（1〜100）。多いほど短い波長まで覆える |
+| `peak_width` | 0.4 | スペクトルのピークの幅 σ（eV、1/e での半値幅）。GaussView の既定値と同じ |
+| `wavelength_min` / `wavelength_max` | 200 / 800 | 図の波長の範囲（nm） |
+
+スペクトルは、各励起の振動子強度にガウス関数を掛けて足したものです（GaussView と同じ式で、ε は L mol⁻¹ cm⁻¹）。閉殻は RKS で一重項の励起だけ、開殻は UKS で計算します。溶媒を入れると、励起は非平衡の溶媒和（溶媒の光学的な誘電率）で計算します。ωB97M-V の VV10 は励起の計算には入りません。
+
+| ファイル | 内容 |
+|---|---|
+| `<出力名>_uv_states.csv` | 各励起状態のエネルギー（eV）、波長（nm）、振動子強度、収束、主な遷移 |
+| `<出力名>_uv_spectrum.csv` | 図のスペクトル（波長と ε） |
+| `<出力名>_uv.log` | 励起状態を Gaussian の TD の出力と同じ書式で書いたもの。GaussView の Results → UV-VIS でスペクトルを見られる（Gaussian で計算した結果ではない） |
+| `<出力名>_spe.xyz` | 計算した構造。コメント行に基底状態のエネルギーと計算条件 |
+| `<出力名>_dft.csv` | 基底状態の DFT エネルギー |
+| `<出力名>_log.txt` | 入力条件、ソフトのバージョン、すべての励起状態 |
+
+## 溶媒（SMD・PCM）
+
+DFT を使うノートでは、フォームの `dft_solvent`（溶媒）と `dft_solvent_model`（溶媒モデル）で、連続誘電体の溶媒を入れられます（GPU4PySCF）。既定は気相です。
+
+- **SMD**（既定）：溶媒和の自由エネルギー（静電項と、キャビティ・分散などの項）まで含むので、溶媒和エネルギーや、溶液中の反応エネルギー・活性化エネルギーの比較に向きます
+- **IEF-PCM / C-PCM**：静電項だけ。溶媒の誘電率は SMD と同じデータベース（Minnesota Solvent Descriptor Database）の値を使います
+- 構造は溶媒なしのまま（MLIP は気相）です。溶媒の中で最適化し直すものではありません
+- 溶媒を入れると、表面の点の数に応じてメモリと時間が少し増えます
+- 溶媒は GPU（gpu4pyscf）のときだけ使えます
+
+## 熱化学（ZPE・H・S・G）
+
+振動計算をすると、MLIP の振動数から熱化学の補正を求めます（ColabMLIP Opt・Workflow の `run_vibrations`、TS・Workflow の遷移状態）。理想気体・剛体回転子・調和振動子（RRHO、Gaussian の freq と同じ考え方）の値と、低い振動数（100 cm⁻¹ 付近より下）のエントロピーを自由回転子に近づける Grimme の **quasi-RRHO** の値を両方出します。触媒と基質の会合体のように低い振動が多い分子では、quasi-RRHO のほうが ΔG の信頼性が高いので、ΔG‡ などには quasi-RRHO を使います。
+
+- DFT の一点計算もオンなら、**G = E(DFT) + G の補正（MLIP、quasi-RRHO）** と ΔG・ΔG‡ も出します（一般的な「高いレベルの一点計算 + 低いレベルの熱補正」と同じ考え方）
+- `_freq.log` の Thermochemistry の欄には、Gaussian と同じ書式で RRHO の値を書きます（quasi-RRHO の値は `log.txt` にあります）
+- 標準状態は 1 atm（Gaussian の既定）か 1 mol/L を選べます。1 mol/L にすると、どの分子の G も RT ln(24.46) ≈ 1.89 kcal/mol（298 K）上がります。分子の数が変わらない反応の ΔG は変わりません
+- |ν| ≥ 20 cm⁻¹ の虚振動（TS の反応座標など）は除きます。それより小さい虚振動は数値誤差とみなし、同じ大きさの実数の振動として扱います
+- 対称数は 1 として計算します（対称な分子では RT ln σ だけ G が低くなります）。並進の質量は平均の原子量です
+
 ## DFT のメモリと時間
 
 MLIP のノート（ColabMLIP Opt、TS、Workflow）では、DFT の一点計算がうまくいかなくても、**DFT だけを飛ばして MLIP の結果の保存まで進みます**。飛ばしたときは理由を注意として表示し、`log.txt` にも書きます。途中の構造まで終わっていれば、その分のエネルギーは `dft.csv` に入ります。
@@ -323,7 +380,7 @@ DFT を飛ばすのは次のときです。
 
 **メモリの注意**：メモリが足りるか怪しいときは、「Prepare the structure(s)」のセル（MLIP の計算を始める前）と DFT のセルで注意を出します。3中心積分の大きさは上限の見積もりで、実際は小さい積分を省くのでこれより小さくなることが多いです。目安として、T4（GPU 15 GB、CPU 約 12 GB）では、80 原子程度の分子なら def2-SVP は GPU に収まり、def2-TZVP 以上は CPU のメモリも足りなくなる見込みで DFT を飛ばします。
 
-ColabDFT SPE、ESP、MO、Fukui は DFT そのものが目的なので、飛ばさずに計算します。メモリが怪しいときは注意だけ出します。
+ColabDFT SPE、ESP、MO、Fukui、UV は DFT そのものが目的なので、飛ばさずに計算します。メモリが怪しいときは注意だけ出します。
 
 Colab のタイムアウトについて：
 
@@ -347,6 +404,8 @@ Colab のタイムアウトについて：
 | `esp.py` | 格子上の電子密度と ESP、cube の書き出し、等密度面の表示 |
 | `mo.py`、`mo_explorer.html` | 格子上の分子軌道、軌道のエネルギー、クリックできる準位図と正・負の等値面の表示 |
 | `fukui.py` | N・N±1 の DFT、Hirshfeld の解析、CM5 電荷、Fukui 関数と概念 DFT の指標 |
+| `uv.py` | TD-DFT（TDA）の励起状態、主な遷移、UV-vis スペクトル |
+| `thermo.py` | 振動数からの熱化学の補正（RRHO・quasi-RRHO） |
 | `gaussian.py` | Gaussian の log（opt / scan / freq / 経路）と gjf の書き出し |
 | `output.py` | log.txt と ZIP |
 
@@ -398,6 +457,22 @@ DFT の一点計算（ColabMLIP Opt、TS、Workflow、ColabDFT）を使った場
 - PySCF（Q. Sun *et al.*, *J. Chem. Phys.* **153**, 024109 (2020)）
 - GPU4PySCF（X. Wu *et al.*, arXiv:2404.09452 (2024)）
 
+溶媒を入れた場合は、使ったモデルの文献も引用してください。
+
+- A. V. Marenich, C. J. Cramer, D. G. Truhlar, *J. Phys. Chem. B* **113**, 6378–6396 (2009).（SMD）
+- E. Cancès, B. Mennucci, J. Tomasi, *J. Chem. Phys.* **107**, 3032–3041 (1997).（IEF-PCM）
+- V. Barone, M. Cossi, *J. Phys. Chem. A* **102**, 1995–2001 (1998).（C-PCM）
+
+熱化学（quasi-RRHO）を使った場合は、次も引用してください。
+
+- S. Grimme, *Chem. Eur. J.* **18**, 9955–9964 (2012).
+
+ColabDFT UV を使った場合は、次も引用してください。
+
+- M. E. Casida, in *Recent Advances in Density Functional Methods, Part I*, D. P. Chong (ed.), World Scientific, 155–192 (1995).（線形応答の TD-DFT）
+- S. Hirata, M. Head-Gordon, *Chem. Phys. Lett.* **314**, 291–299 (1999).（TDA。使った場合）
+- T. Yanai, D. P. Tew, N. C. Handy, *Chem. Phys. Lett.* **393**, 51–57 (2004).（CAM-B3LYP。使った場合）
+
 ColabDFT Fukui を使った場合は、次も引用してください。
 
 - R. G. Parr, W. Yang, *J. Am. Chem. Soc.* **106**, 4049–4050 (1984).（Fukui 関数）
@@ -432,7 +507,7 @@ ColabChem の開発には AI コーディング支援（Claude Code）を使い�
 | [cuTENSOR](https://developer.nvidia.com/cutensor)（`cutensor-cu12`） | Opt、TS、Workflow（DFT）、ColabDFT | NVIDIA のプロプライエタリライセンス |
 | [PySCF](https://github.com/pyscf/pyscf) | Opt、TS、Workflow（DFT）、ColabDFT | Apache-2.0 |
 | [pyscf-dispersion](https://github.com/pyscf/dispersion) | Opt、TS、Workflow（DFT）、ColabDFT | Apache-2.0 |
-| [RDKit](https://github.com/rdkit/rdkit) | ColabDFT ESP・MO・Fukui（入力を「draw」にしたときだけ） | BSD-3-Clause |
-| [JSME](https://jsme-editor.github.io/)（構造エディタ。インストールせず、表示するときにブラウザが jsDelivr から読み込む） | ColabDFT ESP・MO・Fukui（入力を「draw」にしたときだけ） | BSD-3-Clause |
+| [RDKit](https://github.com/rdkit/rdkit) | ColabDFT ESP・MO・Fukui・UV（入力を「draw」にしたときだけ） | BSD-3-Clause |
+| [JSME](https://jsme-editor.github.io/)（構造エディタ。インストールせず、表示するときにブラウザが jsDelivr から読み込む） | ColabDFT ESP・MO・Fukui・UV（入力を「draw」にしたときだけ） | BSD-3-Clause |
 
 ここに書いたライセンスは、2026年11月時点で各パッケージの配布元（PyPI と Ubuntu のパッケージ）に書かれているものです。ほかにも、これらが依存するライブラリ（PyTorch、NumPy、SciPy など）が一緒にインストールされます。正確な条件は、それぞれの配布元で確認してください。
