@@ -162,9 +162,26 @@ def freq_log(atoms, energy, forces, vib, job, program="ColabMLIP"):
         out += [f" ******{n_neg:5d} imaginary frequencies (negative Signs) ****** "]
     out += [" Diagonal vibrational polarizability:", "".join(f"{0.0:16.7f}" for _ in range(3))]
     out += freq_section(vib, numbers)
+    th = vib.get("thermo")
+    temp, pres = (298.15, 1.0)
+    if th is not None:
+        from .thermo import pressure_atm
+
+        temp, pres = th["temperature"], pressure_atm(th)
     out += ["", " -------------------", " - Thermochemistry -", " -------------------",
-            " Temperature   298.150 Kelvin.  Pressure   1.00000 Atm."]
+            f" Temperature {temp:9.3f} Kelvin.  Pressure {pres:10.5f} Atm."]
     out += [f" Atom {k + 1:5d} has atomic number {z:2d} and mass {m:9.5f}" for k, (z, m) in enumerate(zip(numbers, atoms.get_masses()))]
+    if th is not None:  # Gaussian と同じ RRHO の値（quasi-RRHO の値は log.txt にある）
+        e_ha = energy / EV_PER_HARTREE
+        out += [f" Molecular mass: {float(atoms.get_masses().sum()):12.5f} amu.",
+                f" Zero-point correction={th['zpe']:34.6f} (Hartree/Particle)",
+                f" Thermal correction to Energy={th['u_corr']:27.6f}",
+                f" Thermal correction to Enthalpy={th['h_corr']:25.6f}",
+                f" Thermal correction to Gibbs Free Energy={th['g_corr']:16.6f}",
+                f" Sum of electronic and zero-point Energies={e_ha + th['zpe']:24.6f}",
+                f" Sum of electronic and thermal Energies={e_ha + th['u_corr']:27.6f}",
+                f" Sum of electronic and thermal Enthalpies={e_ha + th['h_corr']:25.6f}",
+                f" Sum of electronic and thermal Free Energies={e_ha + th['g_corr']:22.6f}"]
     out += [" ***** Axes restored to original set *****"] + forces_block(numbers, forces)[0]
     out += [" "] + end(True)
     return "\n".join(out) + "\n"
@@ -212,6 +229,48 @@ def property_log(atoms, values, quantity, energy_ha, method, charge, multiplicit
     out += [f"{k + 1:6d}  {_symbol(z):<2s}{float(v):11.6f}" for k, (z, v) in enumerate(zip(numbers, values))]
     out += [f" Sum of Mulliken charges = {float(np.sum(values)):10.5f}", " "] + end(True)
     return "\n".join(out) + "\n"
+
+
+def td_log(atoms, energy_ha, e_ev, f, transitions, spin_label, multiplicity, charge, method, td_method,
+           program="ColabDFT UV"):
+    """励起状態を Gaussian の TD の出力と同じ書式で書く（GaussView の Results → UV-VIS でスペクトルを見るため）。
+
+    transitions は各状態の [(占有軌道, 空軌道, 係数, "->" / "<-", スピン "" / "A" / "B"), ...]。
+    """
+    numbers = atoms.numbers
+    n = len(numbers)
+    s = (int(multiplicity) - 1) / 2
+    route = f"td=({'tda,' if td_method == 'TDA' else ''}nstates={len(e_ev)}) {method}"
+    out = [" Entering Gaussian System, Link 0=g16",
+           " ******************************************",
+           " Output format compatible with Gaussian 16 (Gaussian, Inc.) so that GaussView can open it.",
+           f" This file was written by {program} (PySCF / GPU4PySCF). It is NOT the output of a Gaussian calculation.",
+           " ******************************************",
+           " ---------------------------------------------",
+           f" #p {route}",
+           " ---------------------------------------------",
+           " ---------------",
+           f" {td_method} excited states",
+           " ---------------",
+           " Symbolic Z-matrix:",
+           f" Charge = {int(charge):2d} Multiplicity = {int(multiplicity)}"]
+    out += [f" {_symbol(z):<2s} {x:20.8f}{y:14.8f}{zz:14.8f}" for z, (x, y, zz) in zip(numbers, atoms.positions)] + [" "]
+    out += [f" NAtoms= {n:6d} NQM=   {n:6d} NQMF=       0 NMMI=      0 NMMIF=      0"]
+    out += orientation(numbers, atoms.positions)
+    out += orientation(numbers, atoms.positions, "Standard orientation:")
+    out += [f" SCF Done:  E(DFT) = {energy_ha:17.9f}     A.U. after    1 cycles", "",
+            " Excitation energies and oscillator strengths:", ""]
+    for k, (e, fk, rows) in enumerate(zip(e_ev, f, transitions)):
+        out.append(f" Excited State {k + 1:3d}:{spin_label + '-A':>15s}{e:12.4f} eV {EV_NM_LOG / e:8.2f} nm  "
+                   f"f={fk:.4f}  <S**2>={s * (s + 1):.3f}")
+        for i, a, c, d, sp in rows:
+            out.append(f"{str(i) + sp:>8s} {d} {str(a) + sp:<5s}{c:14.5f}")
+        out.append("")
+    out += end(True)
+    return "\n".join(out) + "\n"
+
+
+EV_NM_LOG = 1239.841984
 
 
 def gjf(atoms, job, route, title, chk=None, mem="8GB", nproc=8):

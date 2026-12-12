@@ -20,6 +20,7 @@ from .ui import ColabUMAError, ProgressDisplay, bar_row, convergence_fraction, o
 EV_PER_KCALMOL = 0.043364104241800934
 DMF_TOL = {"loose": 0.2, "middle": 0.1, "tight": 0.04}  # pydmf の dual_inf_tol のプリセット
 N_PATH_POINTS = 31  # 経路のエネルギーを描く点の数
+DIP_KCAL = 2.0  # DMF の経路で、両側の山よりこれだけ低い谷があれば中間体の候補として知らせる（kcal/mol）
 
 
 # --- 構造の比較 ---
@@ -245,6 +246,24 @@ def connect(ts_atoms, vib, calc, job, reactant=None, product=None, shift=0.15):
     return out
 
 
+def path_dips(de, depth=DIP_KCAL):
+    """経路のエネルギー（kcal/mol）で、両側に山がある谷の番号のリスト。
+
+    谷の両側それぞれに、谷より depth 以上高く、その側の端点より 1 kcal/mol 以上高い点があるものだけを数える
+    （端点が最適化されていないときの、端の近くの下り坂は数えない）。
+    """
+    de = np.asarray(de, dtype=float)
+    out = []
+    for i in range(1, len(de) - 1):
+        if not (de[i] <= de[i - 1] and de[i] <= de[i + 1]):
+            continue
+        left, right = de[:i].max(), de[i + 1:].max()
+        if (left - de[i] >= depth and right - de[i] >= depth
+                and left - de[0] >= 1.0 and right - de[-1] >= 1.0):
+            out.append(i)
+    return out
+
+
 # --- 結果の表示 ---
 def report(job, reactant=None, product=None, dmf_res=None, ts_res=None, vib=None, conn=None, endpoints=None):
     """表示と出力ファイル。(files, log, rows) を返す。rows は [(名前, MLIPのエネルギー eV), ...]（DFTとの比較用）。
@@ -282,6 +301,17 @@ def report(job, reactant=None, product=None, dmf_res=None, ts_res=None, vib=None
         ax.legend()
         fig.tight_layout()
         plt.show()
+        dips = path_dips(de)
+        if dips:
+            where = ", ".join(f"t = {dmf_res['t'][i]:.3f} ({de[i]:.1f} kcal/mol)" for i in dips)
+            warn(f"The DMF path has a dip between two barriers at {where}. The reaction may be stepwise, going through "
+                 "an intermediate. Then the TS found here is only one of the steps.",
+                 "Optimize the structure at the dip (dmf_intermediate.xyz in the ZIP) and search the TS of each step "
+                 "separately (reactant → intermediate, intermediate → product).")
+            files["dmf_intermediate.xyz"] = "".join(
+                xyz_block(symbols, dmf_res["frames"][i], f"DMF path dip t={dmf_res['t'][i]:.4f} dE_kcal_mol={de[i]:.4f}")
+                for i in dips)
+            log += [f"Possible intermediate(s) on the DMF path: {where}"]
         if not dmf_res["converged"]:
             warn(f"DMF did not converge within {dmf_res['max_iter']} iterations (IPOPT status = {dmf_res['status']}). "
                  "The path maximum is used as the initial TS guess as it is.",
@@ -317,10 +347,8 @@ def report(job, reactant=None, product=None, dmf_res=None, ts_res=None, vib=None
         opt.warn_unconverged(ts_res)
         log += ["[TS optimization (Sella)]",
                 f"E = {ts_res['energy']:.8f} eV ({ts_res['energy'] / eh:.10f} Ha)  fmax = {ts_res['fmax']:.5f}  "
-                f"steps = {ts_res['steps']}  converged = {ts_res['converged']}",
-                f"{'step':>5s} {'energy_eV':>18s} {'fmax_eV/A':>12s}"]
-        log += [f"{i:5d} {en:18.8f} {fm:12.5f}" for i, (en, fm) in
-                enumerate(zip(ts_res["hist"]["energy"], ts_res["hist"]["fmax"]))]
+                f"steps = {ts_res['steps']}  converged = {ts_res['converged']}"]
+        log += opt.step_table(ts_res["hist"])
         log.append("")
     if vib is not None:
         if vib["n_imag"] >= 1:
@@ -340,7 +368,8 @@ def report(job, reactant=None, product=None, dmf_res=None, ts_res=None, vib=None
         log += ["[Simple IRC check (optimized after a displacement along the imaginary mode)]"]
         for name in ("minus", "plus"):
             r = conn[name]
-            log.append(f"{name}: E = {r['energy']:.8f} eV  fmax = {r['fmax']:.5f}  steps = {r['steps']}  converged = {r['converged']}")
+            log.append(f"{name}: E = {r['energy']:.8f} eV  ΔE vs TS = {(r['energy'] - ts_res['energy']) / EV_PER_KCALMOL:.4f} kcal/mol  "
+                       f"fmax = {r['fmax']:.5f}  steps = {r['steps']}  converged = {r['converged']}")
         if conn.get("match") is not None:
             log.append(f"Matches reactant: {conn['match'][0]} (RMSD {conn['rmsd'][0]:.3f} Å)  "
                        f"Matches product: {conn['match'][1]} (RMSD {conn['rmsd'][1]:.3f} Å)")
@@ -404,3 +433,94 @@ def dft_points(ts_res, endpoints=None, conn=None):
     if sides is None:
         return [("TS", ts_res["atoms"])]
     return [(sides[0][0], sides[0][1]), ("TS", ts_res["atoms"]), (sides[1][0], sides[1][1])]
+
+
+# --- 熱化学（ΔG‡） ---
+SIDE_TAGS = {"Reactant": "reactant", "Product": "product", "− side": "minus_side", "+ side": "plus_side"}
+
+
+def thermochemistry(job, calc, ts_res, ts_vib, endpoints=None, conn=None, temperature=298.15, standard_state="1 atm",
+                    include_sides=True, side_vibs=None):
+    """TS と両側の構造の振動数から熱化学の補正を求め、MLIP の ΔG‡ を表示する。(files, log, gcorr) を返す。
+
+    gcorr は {構造の名前: quasi-RRHO の G の補正（Hartree）}。DFT の一点計算（dft.run_optional）に渡すと、
+    DFT のエネルギーに足した ΔG‡ も出る。TS の振動は check_ts の結果を使う。include_sides なら両側の構造も
+    振動計算をする（side_vibs = {名前: 振動計算の結果} にあるものは計算し直さない）。include_sides でなければ TS だけ。
+    """
+    import pandas as pd
+    from IPython.display import display
+
+    from . import thermo
+
+    eh = gaussian.EV_PER_HARTREE
+    if ts_vib is None:
+        warn("The TS has no vibrational analysis, so the thermochemistry is skipped.")
+        return {}, [], None
+    files, log = {}, [f"[Thermochemistry ({env.mlp_label()} frequencies, {temperature:.2f} K, "
+                      f"{thermo.standard_state_key(standard_state)})]"]
+    entries = []  # (名前, atoms, E eV, vib)
+    sides = side_structures(endpoints, conn) if include_sides else None
+    side_vibs = side_vibs or {}
+    if sides is not None:
+        (n0, a0, e0), (n1, a1, e1) = sides
+        entries = [(n0, a0, e0, side_vibs.get(n0)), ("TS", ts_res["atoms"], ts_res["energy"], ts_vib),
+                   (n1, a1, e1, side_vibs.get(n1))]
+        if endpoints and not all(r.get("hist") or r.get("converged") for r in endpoints.values()):
+            warn("The reactant and product were not optimized, so their frequencies and G are not reliable.",
+                 "Turn on the endpoint optimization (opt_endpoints) and run again.")
+    else:
+        entries = [("TS", ts_res["atoms"], ts_res["energy"], ts_vib)]
+    results = {}
+    for name, atoms, e_ev, vib in entries:
+        if vib is None:
+            vib = opt.vibrations(atoms, calc, label=f"{name} vibrational analysis")
+            if vib is None:
+                continue
+            if vib["n_imag"] > 0:
+                warn(f"The {name.lower()} has {vib['n_imag']} imaginary frequency(ies), so it may not be a minimum. "
+                     "Its G is less reliable.")
+            a = atoms.copy()
+            a.set_constraint()
+            a.calc = calc
+            forces = a.get_forces()
+            vib["thermo"] = thermo.compute(atoms, vib["freqs"], job.multiplicity, temperature, standard_state)
+            tag = SIDE_TAGS.get(name, name.lower())
+            files[f"{tag}_freq.log"] = gaussian.freq_log(atoms, e_ev, forces, vib, job, program="ColabMLIP TS")
+            files[f"{tag}_freq.txt"] = opt.freq_text(vib)
+        else:
+            vib["thermo"] = thermo.compute(atoms, vib["freqs"], job.multiplicity, temperature, standard_state)
+            if name == "TS":
+                files["ts_freq.log"] = gaussian.freq_log(ts_res["atoms"], ts_res["energy"], ts_res["hist"]["forces"][-1],
+                                                         vib, job, program="ColabMLIP TS")
+        results[name] = (e_ev / eh, vib["thermo"])
+        log += thermo.log_lines(vib["thermo"], e_ev / eh, f"Thermochemistry: {name}")
+
+    k = thermo.KCALMOL_PER_HARTREE
+    first = entries[0][0]
+    g0 = results[first][0] + results[first][1]["g_corr_qrrho"] if first in results else None
+    rows = []
+    for name, (e_ha, th) in results.items():
+        g = e_ha + th["g_corr_qrrho"]
+        row = {"": name, "E (Hartree)": round(e_ha, 8), "ZPE (kcal/mol)": round(th["zpe"] * k, 2),
+               "G corr. quasi-RRHO (kcal/mol)": round(th["g_corr_qrrho"] * k, 2),
+               "G corr. RRHO (kcal/mol)": round(th["g_corr"] * k, 2), "G quasi-RRHO (Hartree)": round(g, 8)}
+        if g0 is not None and len(results) > 1:
+            row[f"ΔG (vs {first}, kcal/mol)"] = round((g - g0) * k, 2)
+        rows.append(row)
+    print(f"Thermochemistry ({env.mlp_label()} energies and frequencies, {temperature:.2f} K, "
+          f"{thermo.standard_state_key(standard_state)}; quasi-RRHO after Grimme):")
+    display(pd.DataFrame(rows).style.hide(axis="index"))
+    if len(results) == 1:
+        print("Only the TS: turn on run_thermo to also compute the reactant and product frequencies and get ΔG‡.")
+    if len(results) == 3:
+        (nr, (er, tr)), (_, (ets, tts)), (np_, (ep, tp)) = results.items()
+        for kind, key in (("quasi-RRHO", "g_corr_qrrho"), ("RRHO", "g_corr")):
+            gr, gts, gp = er + tr[key], ets + tts[key], ep + tp[key]
+            text = (f"forward {(gts - gr) * k:.2f} kcal/mol, reverse {(gts - gp) * k:.2f} kcal/mol, "
+                    f"reaction Gibbs energy {(gp - gr) * k:.2f} kcal/mol")
+            if key == "g_corr_qrrho":
+                print(f"Activation Gibbs energy ({env.mlp_label()}, {kind}): {text}")
+            log.append(f"Activation Gibbs energy ({env.mlp_label()}, {kind}): {text}")
+        log.append("")
+    gcorr = {name: th["g_corr_qrrho"] for name, (_, th) in results.items()}
+    return files, log, gcorr

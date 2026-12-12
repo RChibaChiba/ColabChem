@@ -224,12 +224,15 @@ def run(sc, atoms0, calc, job, skip_preopt_result=None):
     state = {"done": 0, "n": len(sc.targets(atoms0))}
 
     def extra_rows():
-        return [bar_row("Scan", state["done"] / state["n"], f"{state['done']}/{state['n']} points done")]
+        last = state.get("last_de")
+        return [bar_row("Scan", state["done"] / state["n"], f"{state['done']}/{state['n']} points done"
+                        + (f"　last point ΔE {last:+.2f} kcal/mol (vs point 1)" if last is not None else ""))]
 
     def free_opt(start_atoms, label):
         r = opt.optimize(start_atoms, calc, job, label, progress=progress, extra_rows=extra_rows, quiet=True)
         r["value"] = sc.value(r["atoms"])
-        print(f"  {label}: {spec.name} = {r['value']:.3f} {spec.unit}  E = {r['energy']:.6f} eV  fmax = {r['fmax']:.4f} eV/Å  "
+        print(f"  {label}: {spec.name} = {r['value']:.3f} {spec.unit}  E = {r['energy']:.6f} eV  "
+              f"ΔE = {opt.delta_kcal(r):+.2f} kcal/mol from the start  fmax = {r['fmax']:.4f} eV/Å  "
               f"{r['steps']:4d} steps  {'converged' if r['converged'] else 'NOT converged'} ({r['seconds']:.1f} s)")
         return r
 
@@ -256,9 +259,11 @@ def run(sc, atoms0, calc, job, skip_preopt_result=None):
         r = opt.run(atoms, calc, job, f"Point {k + 1}", progress=progress, extra_rows=extra_rows, quiet=True)
         value = sc.value(atoms)
         deviation = wrap180(value - target) if spec.code == "D" else value - target
+        de1 = (r["energy"] - (results[0]["energy"] if results else r["energy"])) / EV_PER_KCALMOL
+        state["last_de"] = de1
         print(f"  Point {k + 1:3d}/{len(targets)}: {spec.name} = {target:9.3f} {spec.unit}  E = {r['energy']:.6f} eV  "
-              f"fmax = {r['fmax']:.4f} eV/Å  {r['steps']:4d} steps  {'converged' if r['converged'] else 'NOT converged'}"
-              f" ({r['seconds']:.1f} s)")
+              f"ΔE = {de1:+7.2f} kcal/mol (vs point 1)  fmax = {r['fmax']:.4f} eV/Å  {r['steps']:4d} steps  "
+              f"{'converged' if r['converged'] else 'NOT converged'} ({r['seconds']:.1f} s)")
         r.update({"point": k + 1, "target": target, "value": target + deviation, "deviation": deviation})
         results.append(r)
         current = r["atoms"]
@@ -501,7 +506,6 @@ def report(res, job, atoms0):
                    f"({r['energy'] / eh:.10f} Ha)  fmax = {r['fmax']:.5f}  steps = {r['steps']}  converged = {r['converged']}")
     for r in results:
         log += ["", f"[Point {r['point']}] target = {r['target']:.4f} {spec.unit}  actual = {r['value']:.4f} {spec.unit}  "
-                    f"steps = {r['steps']}  converged = {r['converged']}",
-                f"{'step':>5s} {'energy_eV':>18s} {'fmax_eV/A':>12s}"]
-        log += [f"{i:5d} {e:18.8f} {fm:12.5f}" for i, (e, fm) in enumerate(zip(r["hist"]["energy"], r["hist"]["fmax"]))]
+                    f"dE = {r['dE']:.4f} kcal/mol (vs lowest)  steps = {r['steps']}  converged = {r['converged']}"]
+        log += opt.step_table(r["hist"])
     return files, log

@@ -7,6 +7,7 @@ import numpy as np
 from .ui import ColabUMAError, ProgressDisplay, bar_row, convergence_fraction, warn
 
 FMAX_PRESETS = {"loose (0.05)": 0.05, "normal (0.02)": 0.02, "tight (0.001)": 0.001}
+EV_PER_KCALMOL = 0.043364104241800934
 CUSTOM = "custom"
 IMAG_THRESHOLD = 20.0  # cm^-1。これより小さい虚振動は数値誤差とみなす
 
@@ -83,8 +84,10 @@ def run(atoms, calc, job, label, *, progress=None, extra_rows=None, optimizer=No
 
     def rows():
         f = hist["fmax"]
+        de = (hist["energy"][-1] - hist["energy"][0]) / EV_PER_KCALMOL
         row = bar_row("Converge", convergence_fraction(f[0], f[-1], fmax),
-                      f"{label}　fmax {f[-1]:.4f} → {fmax} eV/Å　step {len(f) - 1}/{max_steps}")
+                      f"{label}　fmax {f[-1]:.4f} → {fmax} eV/Å　step {len(f) - 1}/{max_steps}　"
+                      f"ΔE {de:+.2f} kcal/mol from the start")
         return (extra_rows() if extra_rows else []) + [row]
 
     def record():
@@ -111,9 +114,23 @@ def run(atoms, calc, job, label, *, progress=None, extra_rows=None, optimizer=No
          "converged": hist["fmax"][-1] < fmax, "hist": hist, "seconds": time.time() - t0, "max_steps": max_steps,
          "fmax_target": fmax}
     if not quiet:
-        print(f"  {label}: step {r['steps']:4d}  E = {r['energy']:.6f} eV  fmax = {r['fmax']:.4f} eV/Å"
-              f"  {'converged' if r['converged'] else 'NOT converged'} ({r['seconds']:.1f} s)")
+        print(f"  {label}: step {r['steps']:4d}  E = {r['energy']:.6f} eV  ΔE = {delta_kcal(r):+.2f} kcal/mol from the start"
+              f"  fmax = {r['fmax']:.4f} eV/Å  {'converged' if r['converged'] else 'NOT converged'} ({r['seconds']:.1f} s)")
     return r
+
+
+def delta_kcal(r):
+    """最適化の最初の構造から最後の構造までのエネルギー変化（kcal/mol）。"""
+    return (r["hist"]["energy"][-1] - r["hist"]["energy"][0]) / EV_PER_KCALMOL
+
+
+def step_table(hist):
+    """log.txt に書く各ステップのエネルギーと fmax の表（ΔE は最初のステップから、kcal/mol）。"""
+    e0 = hist["energy"][0]
+    lines = [f"{'step':>5s} {'energy_eV':>18s} {'dE_kcal/mol':>12s} {'fmax_eV/A':>12s}"]
+    lines += [f"{i:5d} {e:18.8f} {(e - e0) / EV_PER_KCALMOL:12.4f} {fm:12.5f}"
+              for i, (e, fm) in enumerate(zip(hist["energy"], hist["fmax"]))]
+    return lines
 
 
 def optimize(atoms, calc, job, label, **kw):
@@ -221,9 +238,18 @@ def freq_text(vib):
 
 
 
+def env_label():
+    from . import env
+
+    return f"{env.mlp_label()} frequencies"
+
+
 # --- 結果の表示（Opt ノート） ---
-def report(best, vib, job, label="Optimization"):
-    """3D表示・エネルギー・収束グラフ・振動を表示し、(出力ファイルの dict, ログの行) を返す。"""
+def report(best, vib, job, label="Optimization", temperature=None, standard_state="1 atm"):
+    """3D表示・エネルギー・収束グラフ・振動を表示し、(出力ファイルの dict, ログの行) を返す。
+
+    振動計算をしていて temperature を渡せば、熱化学の補正（ZPE・H・G）も求めて表示し、vib["thermo"] に入れる。
+    """
     import matplotlib.pyplot as plt
     import pandas as pd
     from IPython.display import display
@@ -244,8 +270,9 @@ def report(best, vib, job, label="Optimization"):
 
     display(pd.DataFrame({"Value": [
         f"{atoms.get_chemical_formula()} ({len(atoms)} atoms)", f"{E:.6f} eV", f"{E_h:.8f} Hartree",
-        f"{best['fmax']:.4f} eV/Å", str(best["steps"]), "yes" if best["converged"] else "no",
-    ]}, index=["Formula", "Final energy", "Final energy", "Final fmax", "Steps", "Converged"]))
+        f"{delta_kcal(best):+.2f} kcal/mol", f"{best['fmax']:.4f} eV/Å", str(best["steps"]),
+        "yes" if best["converged"] else "no",
+    ]}, index=["Formula", "Final energy", "Final energy", "ΔE from the start", "Final fmax", "Steps", "Converged"]))
     warn_unconverged(best)
 
     # --- 収束グラフ（Colabは日本語フォントがないため軸ラベルは英語） ---
@@ -268,10 +295,10 @@ def report(best, vib, job, label="Optimization"):
              "traj.xyz": "".join(xyz_block(symbols, pos, f"step={i} energy_eV={e:.8f} fmax={fm:.5f}")
                                  for i, (pos, e, fm) in enumerate(zip(h["frames"], h["energy"], h["fmax"])))}
     log = [f"[{label} result]",
-           f"E = {E:.8f} eV ({E_h:.10f} Ha)  fmax = {best['fmax']:.5f}  steps = {best['steps']}  converged = {best['converged']}",
+           f"E = {E:.8f} eV ({E_h:.10f} Ha)  ΔE from the start = {delta_kcal(best):.4f} kcal/mol  "
+           f"fmax = {best['fmax']:.5f}  steps = {best['steps']}  converged = {best['converged']}",
            f"Vibrational analysis: {'on' if vib is not None else 'off'}",
-           "", f"{'step':>5s} {'energy_eV':>18s} {'fmax_eV/A':>12s}"]
-    log += [f"{i:5d} {e:18.8f} {fm:12.5f}" for i, (e, fm) in enumerate(zip(h["energy"], h["fmax"]))]
+           ""] + step_table(h)
 
     # --- 振動計算の結果 ---
     if vib is not None:
@@ -284,6 +311,12 @@ def report(best, vib, job, label="Optimization"):
             show_mode(atoms, vib["modes"][0])
         else:
             ok("No imaginary frequencies. The structure is a minimum.")
+        if temperature is not None:
+            from . import thermo
+
+            vib["thermo"] = thermo.compute(atoms, vib["freqs"], job.multiplicity, temperature, standard_state)
+            thermo.show(vib["thermo"], E_h)
+            log += [""] + thermo.log_lines(vib["thermo"], E_h, f"Thermochemistry ({env_label()})")
         files["freq.txt"] = freq_text(vib)
         files["freq.log"] = gaussian.freq_log(atoms, E, best["hist"]["forces"][-1], vib, job)
     return files, log

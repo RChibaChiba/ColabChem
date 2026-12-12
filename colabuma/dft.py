@@ -19,9 +19,23 @@ FUNCTIONALS = {
     "PBE0-D3(BJ)": ("pbe0", "d3bj"),
     "M06-2X": ("m062x", None),
     "r2SCAN-D4": ("r2scan", "d4"),
+    "CAM-B3LYP": ("camb3lyp", None),  # 長距離補正。電荷移動の励起（TD-DFT）に向く
 }
 BASIS_SETS = ["def2-SVP", "def2-TZVP", "def2-TZVPD"]
 MAX_Z = 86  # def2 基底関数があるのは H〜Rn
+
+# フォームの溶媒の表示名 → gpu4pyscf の溶媒データベース（Minnesota Solvent Descriptor Database）の名前
+GAS_PHASE = "none (gas phase)"
+SOLVENTS = {
+    "water": "water", "methanol": "methanol", "ethanol": "ethanol", "acetonitrile": "acetonitrile",
+    "acetone": "acetone", "DMSO": "dimethylsulfoxide", "DMF": "N,N-dimethylformamide", "THF": "tetrahydrofuran",
+    "dichloromethane": "dichloromethane", "chloroform": "chloroform", "1,2-dichloroethane": "1,2-dichloroethane",
+    "toluene": "toluene", "benzene": "benzene", "diethyl ether": "diethylether", "ethyl acetate": "ethylethanoate",
+    "1,4-dioxane": "1,4-dioxane", "n-hexane": "n-hexane", "pyridine": "pyridine",
+}
+SOLVENT_MODELS = ["SMD", "IEF-PCM", "C-PCM"]
+# 溶媒の設定（ノートの「2.」のセルで set_solvent を呼んで決める。None なら気相）
+_solvent = None
 
 GB = 1e9
 # MLIP のノートで DFT 一点計算にかける時間の既定値（分）。全構造の合計
@@ -47,7 +61,55 @@ class Job:
 
     def condition_lines(self):
         return [f"Charge: {self.charge}", f"Spin multiplicity: {self.multiplicity}",
-                f"Functional: {self.functional}", f"Basis set: {self.basis}"]
+                f"Functional: {self.functional}", f"Basis set: {self.basis}", f"Solvent: {solvent_text()}"]
+
+
+def set_solvent(solvent, model="SMD"):
+    """フォームの溶媒を確かめて、このあとの DFT すべてに使う。気相なら None を返す。"""
+    global _solvent
+    name = (solvent or "").strip()
+    if not name or name.startswith(("none", "なし")):
+        _solvent = None
+        return None
+    if name not in SOLVENTS:
+        raise ColabUMAError(f"The solvent \"{solvent}\" is not supported.", f"Choose one of {', '.join(SOLVENTS)}.",
+                            ja=f"溶媒「{solvent}」には対応していません。", ja_hint=f"{', '.join(SOLVENTS)} から選んでください。")
+    if model not in SOLVENT_MODELS:
+        raise ColabUMAError(f"The solvent model \"{model}\" is not supported.", f"Choose one of {', '.join(SOLVENT_MODELS)}.",
+                            ja=f"溶媒モデル「{model}」には対応していません。",
+                            ja_hint=f"{', '.join(SOLVENT_MODELS)} から選んでください。")
+    _solvent = (name, model)
+    return _solvent
+
+
+def solvent_text():
+    """ログや表示に書く溶媒の説明。"""
+    return "gas phase" if _solvent is None else f"{_solvent[1]} ({_solvent[0]})"
+
+
+def method_label(functional, basis):
+    """xyz のコメント行などに書く計算方法。溶媒があれば「/SMD(water)」のように付ける。"""
+    key = parse_method(functional, basis)[0]
+    return f"{key}/{basis}" + ("" if _solvent is None else f"/{_solvent[1]}({_solvent[0]})")
+
+
+def _attach_solvent(mf):
+    """mf に溶媒（SMD・PCM）を付ける。気相ならそのまま返す。"""
+    if _solvent is None:
+        return mf
+    name, model = _solvent
+    db_name = SOLVENTS[name]
+    try:
+        if model == "SMD":
+            return mf.SMD(db_name)
+        mf = mf.PCM(db_name)
+        mf.with_solvent.method = model
+        return mf
+    except (AttributeError, TypeError, NotImplementedError, RuntimeError) as e:
+        raise ColabUMAError(f"The solvent model could not be set up ({type(e).__name__}: {str(e)[:200]}).",
+                            "The solvent models need gpu4pyscf on a GPU runtime (T4 GPU). Or choose the gas phase.",
+                            ja="溶媒モデルを設定できませんでした。",
+                            ja_hint="溶媒モデルは GPU（T4 GPU）のランタイムの gpu4pyscf で使えます。または気相を選んでください。") from None
 
 
 def parse_method(functional, basis):
@@ -101,9 +163,11 @@ def _to_numpy(a):
 
 
 def single_point(atoms, charge, multiplicity, functional, basis, max_cycle=100, keep_density=False, deadline=None,
-                 keep_orbitals=False, on_cycle=None):
+                 keep_orbitals=False, on_cycle=None, post=None):
     """1構造の DFT エネルギー（Hartree）。dict を返す。keep_density なら mol と全電子の密度行列（NumPy）も入れる。
     keep_orbitals なら mol と分子軌道（mo_coeff, mo_energy, mo_occ。UKS は先頭の軸が α, β）も入れる。
+    post(mf) は SCF のあとに呼び、返り値を "post" に入れる（TD-DFT など、SCF の結果を使う計算用）。
+    溶媒は set_solvent で決めたものを使う（SMD・PCM のときのエネルギーは溶媒和の自由エネルギーを含む）。
 
     deadline（time.time() の値）を過ぎたら、SCF の反復の区切りで _TimeUp を投げて止める。
     on_cycle(反復の回数, |ΔE|, 収束判定) は SCF の反復ごとに呼ぶ（進み具合の表示用）。
@@ -112,6 +176,7 @@ def single_point(atoms, charge, multiplicity, functional, basis, max_cycle=100, 
     xc, disp = FUNCTIONALS[functional]
     mol = _make_mol(atoms, charge, multiplicity, basis)
     mf = (mod.RKS(mol, xc=xc) if multiplicity == 1 else mod.UKS(mol, xc=xc)).density_fit()
+    mf = _attach_solvent(mf)
     if disp:
         mf.disp = disp
     mf.max_cycle = max_cycle
@@ -129,7 +194,7 @@ def single_point(atoms, charge, multiplicity, functional, basis, max_cycle=100, 
     try:
         e = float(mf.kernel())
         out = {"energy": e, "converged": bool(mf.converged), "seconds": time.time() - t0, "backend": name,
-               "nao": int(mol.nao)}
+               "nao": int(mol.nao), "solvent": solvent_text()}
         if keep_density:
             dm = _to_numpy(mf.make_rdm1())
             dm = dm.sum(axis=0) if dm.ndim == 3 else dm  # UKS は α + β
@@ -137,6 +202,8 @@ def single_point(atoms, charge, multiplicity, functional, basis, max_cycle=100, 
         if keep_orbitals:
             out.update(mol=mol, mo_coeff=_to_numpy(mf.mo_coeff), mo_energy=_to_numpy(mf.mo_energy),
                        mo_occ=_to_numpy(mf.mo_occ))
+        if post is not None:
+            out["post"] = post(mf)
     finally:
         del mf
         _free_gpu()
@@ -253,7 +320,7 @@ def time_budget(limit_min):
 
 
 def run(points, charge, multiplicity, functional, basis, keep_density=False, time_limit_min=0, fallback=False,
-        keep_orbitals=False):
+        keep_orbitals=False, post=None):
     """points は [(名前, atoms), ...]。各構造の一点計算の結果を返す。
 
     time_limit_min：全構造の合計の時間の上限（分）。0 なら上限なし（Colab ではランタイムの最長時間の目安まで）。
@@ -291,7 +358,8 @@ def run(points, charge, multiplicity, functional, basis, keep_density=False, tim
     budget = time_budget(time_limit_min)
     deadline = t_start + budget if math.isfinite(budget) else None
     limit_text = f", time limit {budget / 60:.0f} min" if deadline else ""
-    print(f"DFT single point: {functional}/{basis} ({name}, density fitting, {est['nao']} basis functions{limit_text})")
+    print(f"DFT single point: {functional}/{basis}, {solvent_text()} ({name}, density fitting, {est['nao']} basis functions"
+          f"{limit_text})")
     time_hint = ("Raise the DFT time limit in the form, or use a smaller basis set. "
                  "A free Colab runtime ends after at most about 12 hours.")
     time_hint_ja = ("フォームの DFT の時間の上限を長くするか、基底関数を小さくしてください。"
@@ -318,7 +386,7 @@ def run(points, charge, multiplicity, functional, basis, keep_density=False, tim
 
         try:
             r = single_point(atoms, charge, multiplicity, functional, basis, keep_density=keep_density,
-                             deadline=deadline, keep_orbitals=keep_orbitals, on_cycle=on_cycle)
+                             deadline=deadline, keep_orbitals=keep_orbitals, on_cycle=on_cycle, post=post)
         except _TimeUp:
             stop(f"The DFT time limit ({budget / 60:.0f} min) was reached, so DFT of {label} was stopped.", time_hint, results,
                  f"DFT の時間の上限（{budget / 60:.0f} 分）を過ぎたので、{label} の計算を止めました。", time_hint_ja)
@@ -338,16 +406,17 @@ def run(points, charge, multiplicity, functional, basis, keep_density=False, tim
             warn(f"The SCF of {label} did not converge. This energy is not reliable.")
     progress.show([bar_row("DFT", 1.0, f"{len(points)}/{len(points)} done")], force=True)
     ok("DFT single points finished.")
-    return {"functional": functional, "basis": basis, "backend": name, "points": results}
+    return {"functional": functional, "basis": basis, "backend": name, "solvent": solvent_text(), "points": results}
 
 
 def run_optional(points, charge, multiplicity, functional, basis, uma_rows, time_limit_min=TIME_LIMIT_MIN,
-                 geometry=None):
+                 geometry=None, gcorr=None):
     """MLIP のノートの DFT 一点計算。メモリ不足・時間切れ・計算のエラーでは DFT だけを飛ばし、MLIP の結果の保存まで
-    進められるようにする。(files, log) を返す（飛ばしたときも、終わった構造の分は入れる）。"""
+    進められるようにする。(files, log) を返す（飛ばしたときも、終わった構造の分は入れる）。
+    gcorr は {構造の名前: MLIP の振動から求めた自由エネルギーの補正（Hartree）}。あれば DFT の E に足した G も出す。"""
     try:
         res = run(points, charge, multiplicity, functional, basis, time_limit_min=time_limit_min, fallback=True)
-        return report(res, uma_rows, geometry)
+        return report(res, uma_rows, geometry, gcorr)
     except DFTSkipped as e:
         reason, hint, done = e.reason, e.hint, e.done
     except ColabUMAError as e:
@@ -361,22 +430,30 @@ def run_optional(points, charge, multiplicity, functional, basis, uma_rows, time
     if done:
         print("DFT energies of the structures that finished:")
         files, log = report({"functional": parse_method(functional, basis)[0], "basis": basis,
-                             "backend": done[0]["backend"], "points": done}, uma_rows, geometry)
+                             "backend": done[0]["backend"], "solvent": solvent_text(), "points": done},
+                            uma_rows, geometry, gcorr)
         log = log[:-1]  # 最後の空行
-    log = (log or [f"[DFT single point] {functional}/{basis}"]) + [f"Skipped: {reason}", ""]
+    log = (log or [f"[DFT single point] {functional}/{basis}, {solvent_text()}"]) + [f"Skipped: {reason}", ""]
     return files, log
 
 
-def report(dft_res, uma_rows, geometry=None):
-    """MLIP と DFT のエネルギー差を並べて表示する。geometry は構造の説明。(files, log) を返す。"""
+def report(dft_res, uma_rows, geometry=None, gcorr=None):
+    """MLIP と DFT のエネルギー差を並べて表示する。geometry は構造の説明。(files, log) を返す。
+
+    gcorr は {構造の名前: 自由エネルギーの補正（Hartree）}。あれば G = E(DFT) + 補正 と、その差も出す。
+    """
     import pandas as pd
     from IPython.display import display
 
     geometry = geometry or f"{env.mlp_label()} structures"
+    solvent = dft_res.get("solvent") or solvent_text()
     pts = dft_res["points"]
     uma = dict(uma_rows) if uma_rows else {}
+    gcorr = {k: v for k, v in (gcorr or {}).items() if v is not None}
     base = pts[0]["energy"]
     ubase = uma.get(pts[0]["label"])
+    with_g = bool(gcorr) and all(p["label"] in gcorr for p in pts)
+    g = {p["label"]: p["energy"] + gcorr[p["label"]] for p in pts} if with_g else {}
     rows = []
     for p in pts:
         row = {"": p["label"], "DFT (Hartree)": round(p["energy"], 8)}
@@ -384,14 +461,24 @@ def report(dft_res, uma_rows, geometry=None):
             row[f"ΔE DFT (vs {pts[0]['label']}, kcal/mol)"] = round((p["energy"] - base) * KCALMOL_PER_HARTREE, 2)
         if len(pts) > 1 and p["label"] in uma and ubase is not None:
             row[f"ΔE {env.mlp_label()} (kcal/mol)"] = round((uma[p["label"]] - ubase) / EV_PER_HARTREE * KCALMOL_PER_HARTREE, 2)
+        if with_g:
+            row["G = E(DFT) + G corr. (Hartree)"] = round(g[p["label"]], 8)
+            if len(pts) > 1:
+                row[f"ΔG (vs {pts[0]['label']}, kcal/mol)"] = round((g[p["label"]] - g[pts[0]["label"]]) * KCALMOL_PER_HARTREE, 2)
         row["SCF converged"] = "yes" if p["converged"] else "no"
         rows.append(row)
     df = pd.DataFrame(rows)
-    print(f"DFT single points ({dft_res['functional']}/{dft_res['basis']}, {geometry}):")
+    print(f"DFT single points ({dft_res['functional']}/{dft_res['basis']}, {solvent}, {geometry}):")
     display(df.style.hide(axis="index"))
-    log = [f"[DFT single point] {dft_res['functional']}/{dft_res['basis']} ({dft_res['backend']}, density fitting, {geometry})"]
+    if with_g:
+        print(f"G corr. is the thermal correction to the Gibbs energy from the {env.mlp_label()} frequencies (quasi-RRHO).")
+    log = [f"[DFT single point] {dft_res['functional']}/{dft_res['basis']}, {solvent} "
+           f"({dft_res['backend']}, density fitting, {geometry})"]
     log += [f"{p['label']}: E = {p['energy']:.10f} Ha  converged = {p['converged']}  nao = {p['nao']}  "
             f"{p['seconds']:.1f} s" for p in pts]
+    if with_g:
+        log += [f"{p['label']}: G = E(DFT) + G corr. ({env.mlp_label()}, quasi-RRHO) = {g[p['label']]:.10f} Ha  "
+                f"(G corr. = {gcorr[p['label']]:.6f} Ha)" for p in pts]
     if len(pts) == 3 and pts[1]["label"] == "TS":
         e_r, e_ts, e_p = (p["energy"] for p in pts)
         fwd = (e_ts - e_r) * KCALMOL_PER_HARTREE
@@ -400,6 +487,14 @@ def report(dft_res, uma_rows, geometry=None):
         print(f"Activation energy (DFT): forward {fwd:.2f} kcal/mol, reverse {rev:.2f} kcal/mol, reaction energy {rxn:.2f} kcal/mol")
         log += [f"Activation energy, forward: {fwd:.4f} kcal/mol", f"Activation energy, reverse: {rev:.4f} kcal/mol",
                 f"Reaction energy: {rxn:.4f} kcal/mol"]
+        if with_g:
+            g_r, g_ts, g_p = (g[p["label"]] for p in pts)
+            gf, gr, gx = ((g_ts - g_r) * KCALMOL_PER_HARTREE, (g_ts - g_p) * KCALMOL_PER_HARTREE,
+                          (g_p - g_r) * KCALMOL_PER_HARTREE)
+            print(f"Activation Gibbs energy (DFT E + {env.mlp_label()} G corr.): forward {gf:.2f} kcal/mol, "
+                  f"reverse {gr:.2f} kcal/mol, reaction Gibbs energy {gx:.2f} kcal/mol")
+            log += [f"Activation Gibbs energy, forward: {gf:.4f} kcal/mol",
+                    f"Activation Gibbs energy, reverse: {gr:.4f} kcal/mol", f"Reaction Gibbs energy: {gx:.4f} kcal/mol"]
     log.append("")
     files = {"dft.csv": df.to_csv(index=False)}
     return files, log
