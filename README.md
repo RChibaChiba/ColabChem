@@ -14,6 +14,7 @@
 | ColabDFT SPE | DFT single point only (no MLIP, no token needed) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_SPE_en.ipynb) |
 | ColabDFT ESP | DFT single point and 3D view of the electrostatic potential (ESP) (no MLIP, no token needed) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_ESP_en.ipynb) |
 | ColabDFT MO | DFT single point and 3D view of molecular orbitals such as HOMO and LUMO (no MLIP, no token needed) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_MO_en.ipynb) |
+| ColabDFT Fukui | Fukui functions, Hirshfeld and CM5 charges and conceptual DFT indices from DFT with N and N±1 electrons (no MLIP, no token needed) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_Fukui_en.ipynb) |
 
 Google Colab notebooks for geometry optimization, relaxed scans and transition state searches of molecules with Meta's machine learning potentials (MLIPs: **UMA** by default, also eSEN and AllScAIP). Open a notebook in Colab and choose "Run all". You only need a structure (xyz or Gaussian gjf), the charge and the spin multiplicity.
 
@@ -36,6 +37,7 @@ Each notebook comes in two versions with the same code: the English one (`<name>
 - DFT single point of your own structure as it is ([ColabDFT SPE](#colabdft-spe))
 - ESP of your own structure, colored on an electron density isosurface ([ColabDFT ESP](#colabdft-esp))
 - Molecular orbitals such as HOMO and LUMO of your own structure, shown as isosurfaces ([ColabDFT MO](#colabdft-mo))
+- Fukui functions of your own structure (which atoms electrophiles and nucleophiles attack) and Hirshfeld and CM5 charges ([ColabDFT Fukui](#colabdft-fukui))
 
 Not covered: a real IRC calculation (the simple IRC check in the TS notebook only displaces along the imaginary mode and optimizes), and periodic systems (crystals, surfaces).
 
@@ -287,6 +289,26 @@ If an xyz holds several structures, only the first is computed. Supported elemen
 | `<output name>_dft.csv` | DFT single point energy |
 | `<output name>_log.txt` | Input settings, software versions, results, HOMO and LUMO energies and the gap |
 
+## ColabDFT Fukui
+
+[ColabDFT_Fukui_en.ipynb](ColabDFT_Fukui_en.ipynb) runs three DFT single points with N, N+1 and N−1 electrons on the input structure as it is, and computes Fukui functions (f⁺, f⁻, f⁰ and the dual descriptor Δf) from the differences of the electron densities. It shows a table of atomic values (differences of Hirshfeld populations) and a 3D isosurface of the chosen function. It also gives the Hirshfeld and CM5 charges of the N-electron state, the vertical ionization energy and electron affinity, and the chemical potential μ, hardness η and electrophilicity ω from them. DFT runs three times, so it takes about three times as long as the ESP notebook. f⁺ and the electron affinity come from an anion, so def2-TZVPD is more reliable. It does not optimize the structure, and needs neither an MLIP nor a token. The charge, multiplicity, functional and basis set items are the same as in [ColabDFT SPE](#colabdft-spe).
+
+| Item | Default | Description |
+|---|---|---|
+| `cation_multiplicity`, `anion_multiplicity` | 0 | Multiplicity of the N−1 and N+1 states. 0 is automatic (2 for a closed shell, otherwise one lower than the N state) |
+| `fukui_view` | f- | Function shown in 3D (f⁻, f⁺, f⁰, Δf). All four cube files go into the ZIP |
+| `isovalue` | 0.005 | Isosurface value ± (e/Bohr³). Green is positive, purple negative |
+| `grid_quality` | standard | Grid spacing. coarse 0.5 / standard 0.35 / fine 0.25 Bohr |
+
+| File | Contents |
+|---|---|
+| `<output name>_fukui.csv` | Per atom: Hirshfeld charges (N, N+1, N−1), CM5 charge (N), f⁺, f⁻, f⁰, Δf |
+| `<output name>_fukui_minus.cube`, `_fukui_plus.cube`, `_fukui_zero.cube`, `_dual_descriptor.cube` | f⁻, f⁺, f⁰ and Δf on the grid (e/Bohr³) |
+| `<output name>_gv_cm5.log` etc. | Logs for the charge coloring of GaussView (Results → Charge Distribution): `_gv_hirshfeld`, `_gv_cm5`, `_gv_fukui_minus`, `_gv_fukui_plus`, `_gv_fukui_zero`, `_gv_dual_descriptor`. GaussView does not read the Hirshfeld and CM5 blocks, so each value is **in the Mulliken block** (GaussView calls it Mulliken, but it holds the quantity in the file name) |
+| `<output name>_spe.xyz` | The computed structure. Energy of the N state and settings in the comment line |
+| `<output name>_dft.csv` | DFT energies of the three states |
+| `<output name>_log.txt` | Input settings, software versions, energies of the states, IP, EA, μ, η, ω, atoms with the largest Fukui values |
+
 ## DFT memory and time
 
 In the MLIP notebooks (ColabMLIP Opt, TS and Workflow), if the DFT single points fail, **only DFT is skipped and the notebook goes on to save the MLIP results**. The reason is shown as a note and written to `log.txt`. Energies of the structures that finished before the failure are kept in `dft.csv`.
@@ -301,7 +323,7 @@ DFT is skipped when:
 
 **Memory warnings:** when memory looks tight, a note is shown in the structure preparation cell (before the MLIP calculations start) and in the DFT cell. The size of the three-center integrals is an upper bound; it is often smaller in practice because small integrals are screened out. As a guide, on a T4 (15 GB GPU, about 12 GB CPU memory), for a molecule of about 80 atoms, def2-SVP fits in GPU memory, while def2-TZVP and larger are expected to exceed CPU memory too, so DFT is skipped.
 
-ColabDFT SPE, ESP and MO exist to run DFT, so they do not skip it. They only show a note when memory looks tight.
+ColabDFT SPE, ESP, MO and Fukui exist to run DFT, so they do not skip it. They only show a note when memory looks tight.
 
 About Colab timeouts:
 
@@ -324,6 +346,7 @@ Notebook cells only take the form values and call functions. The calculations li
 | `dft.py` | DFT single points (gpu4pyscf, or CPU PySCF if the GPU is unavailable), memory estimate, time limit |
 | `esp.py` | Electron density and ESP on a grid, cube output, isosurface view |
 | `mo.py`, `mo_explorer.html` | Molecular orbitals on a grid, orbital energies, clickable level diagram with positive and negative isosurfaces |
+| `fukui.py` | DFT with N and N±1 electrons, Hirshfeld analysis, CM5 charges, Fukui functions and conceptual DFT indices |
 | `gaussian.py` | Writing Gaussian logs (opt / scan / freq / path) and gjf files |
 | `output.py` | log.txt and the ZIP |
 
@@ -401,7 +424,7 @@ This repository does not include the software below. When a notebook runs, it is
 | [cuTENSOR](https://developer.nvidia.com/cutensor) (`cutensor-cu12`) | Opt, TS, Workflow (DFT), ColabDFT | NVIDIA proprietary license |
 | [PySCF](https://github.com/pyscf/pyscf) | Opt, TS, Workflow (DFT), ColabDFT | Apache-2.0 |
 | [pyscf-dispersion](https://github.com/pyscf/dispersion) | Opt, TS, Workflow (DFT), ColabDFT | Apache-2.0 |
-| [RDKit](https://github.com/rdkit/rdkit) | ColabDFT ESP and MO (only with the draw input) | BSD-3-Clause |
-| [JSME](https://jsme-editor.github.io/) (structure editor; not installed, the browser loads it from jsDelivr when shown) | ColabDFT ESP and MO (only with the draw input) | BSD-3-Clause |
+| [RDKit](https://github.com/rdkit/rdkit) | ColabDFT ESP, MO and Fukui (only with the draw input) | BSD-3-Clause |
+| [JSME](https://jsme-editor.github.io/) (structure editor; not installed, the browser loads it from jsDelivr when shown) | ColabDFT ESP, MO and Fukui (only with the draw input) | BSD-3-Clause |
 
 These licenses are as stated by each package's distribution (PyPI and Ubuntu packages) as of November 2026. Libraries they depend on (PyTorch, NumPy, SciPy, etc.) are installed as well. Check each distribution for the exact terms.

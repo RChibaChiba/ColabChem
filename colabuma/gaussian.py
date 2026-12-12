@@ -182,6 +182,38 @@ def path_log(frames, energies, forces, job, numbers, title_route="opt", program=
     return "\n".join(out) + "\n"
 
 
+def property_log(atoms, values, quantity, energy_ha, method, charge, multiplicity, program="ColabDFT"):
+    """原子ごとの値（電荷・Fukui 関数など）を「Mulliken charges」の欄に入れた log。GaussView の電荷の色分けで見るため。
+
+    GaussView は Hirshfeld・CM5 の欄を読まないので、どの量も Mulliken の欄に入れる。何の値かはファイルの先頭に書く。
+    """
+    numbers = atoms.numbers
+    n = len(numbers)
+    out = [" Entering Gaussian System, Link 0=g16",
+           " ******************************************",
+           " Output format compatible with Gaussian 16 (Gaussian, Inc.) so that GaussView can open it.",
+           f" This file was written by {program}. It is NOT the output of a Gaussian calculation.",
+           f" The values in the \"Mulliken charges\" block below are NOT Mulliken charges: they are {quantity}.",
+           " ******************************************",
+           " ---------------------------------------------",
+           f" #p {method}",
+           " ---------------------------------------------",
+           " ---------------",
+           f" {quantity}",
+           " ---------------",
+           " Symbolic Z-matrix:",
+           f" Charge = {int(charge):2d} Multiplicity = {int(multiplicity)}"]
+    out += [f" {_symbol(z):<2s} {x:20.8f}{y:14.8f}{zz:14.8f}" for z, (x, y, zz) in zip(numbers, atoms.positions)] + [" "]
+    out += [f" NAtoms= {n:6d} NQM=   {n:6d} NQMF=       0 NMMI=      0 NMMIF=      0"]
+    out += orientation(numbers, atoms.positions)
+    out += orientation(numbers, atoms.positions, "Standard orientation:")
+    out += [f" SCF Done:  E(DFT) = {energy_ha:17.9f}     A.U. after    1 cycles"]
+    out += [" Mulliken charges:", "               1"]
+    out += [f"{k + 1:6d}  {_symbol(z):<2s}{float(v):11.6f}" for k, (z, v) in enumerate(zip(numbers, values))]
+    out += [f" Sum of Mulliken charges = {float(np.sum(values)):10.5f}", " "] + end(True)
+    return "\n".join(out) + "\n"
+
+
 def gjf(atoms, job, route, title, chk=None, mem="8GB", nproc=8):
     lines = []
     if chk:

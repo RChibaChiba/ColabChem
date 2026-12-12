@@ -7,7 +7,7 @@ import time
 from dataclasses import dataclass
 
 from . import env
-from .ui import ColabUMAError, ProgressDisplay, bar_row, ok, warn
+from .ui import ColabUMAError, ProgressDisplay, bar_row, convergence_fraction, ok, warn
 
 EV_PER_HARTREE = 27.211386245988
 KCALMOL_PER_HARTREE = 627.5094740631
@@ -101,11 +101,12 @@ def _to_numpy(a):
 
 
 def single_point(atoms, charge, multiplicity, functional, basis, max_cycle=100, keep_density=False, deadline=None,
-                 keep_orbitals=False):
+                 keep_orbitals=False, on_cycle=None):
     """1構造の DFT エネルギー（Hartree）。dict を返す。keep_density なら mol と全電子の密度行列（NumPy）も入れる。
     keep_orbitals なら mol と分子軌道（mo_coeff, mo_energy, mo_occ。UKS は先頭の軸が α, β）も入れる。
 
     deadline（time.time() の値）を過ぎたら、SCF の反復の区切りで _TimeUp を投げて止める。
+    on_cycle(反復の回数, |ΔE|, 収束判定) は SCF の反復ごとに呼ぶ（進み具合の表示用）。
     """
     name, mod = _backend()
     xc, disp = FUNCTIONALS[functional]
@@ -114,11 +115,16 @@ def single_point(atoms, charge, multiplicity, functional, basis, max_cycle=100, 
     if disp:
         mf.disp = disp
     mf.max_cycle = max_cycle
-    if deadline is not None:
-        def _check_time(envs):
-            if time.time() > deadline:
-                raise _TimeUp()
-        mf.callback = _check_time
+    def _each_cycle(envs):
+        if on_cycle is not None:
+            try:  # 表示だけなので、値が取れなくても計算は止めない
+                de = abs(float(envs["e_tot"]) - float(envs["last_hf_e"]))
+                on_cycle(int(envs["cycle"]) + 1, de, float(envs.get("conv_tol", mf.conv_tol)))
+            except Exception:
+                pass
+        if deadline is not None and time.time() > deadline:
+            raise _TimeUp()
+    mf.callback = _each_cycle
     t0 = time.time()
     try:
         e = float(mf.kernel())
@@ -300,10 +306,19 @@ def run(points, charge, multiplicity, functional, basis, keep_density=False, tim
                 stop(f"DFT of {label} is not expected to finish within the time limit ({budget / 60:.0f} min).",
                      time_hint, results, f"DFT の時間の上限（{budget / 60:.0f} 分）までに {label} の計算が終わらない見込みです。",
                      time_hint_ja)
-        progress.show([bar_row("DFT", k / len(points), f"computing {label} ({k}/{len(points)} done)")], force=True)
+        dft_row = bar_row("DFT", k / len(points), f"computing {label} ({k}/{len(points)} done)")
+        progress.show([dft_row, bar_row("SCF", 0.0, "starting")], force=True)
+        scf_start = []
+
+        def on_cycle(cycle, de, tol, dft_row=dft_row, scf_start=scf_start):
+            if not scf_start and de > 0:
+                scf_start.append(de)
+            frac = convergence_fraction(scf_start[0], de, tol) if scf_start else 0.0
+            progress.show([dft_row, bar_row("SCF", frac, f"cycle {cycle}, ΔE {de:.1e} Ha (target {tol:.0e})")])
+
         try:
             r = single_point(atoms, charge, multiplicity, functional, basis, keep_density=keep_density,
-                             deadline=deadline, keep_orbitals=keep_orbitals)
+                             deadline=deadline, keep_orbitals=keep_orbitals, on_cycle=on_cycle)
         except _TimeUp:
             stop(f"The DFT time limit ({budget / 60:.0f} min) was reached, so DFT of {label} was stopped.", time_hint, results,
                  f"DFT の時間の上限（{budget / 60:.0f} 分）を過ぎたので、{label} の計算を止めました。", time_hint_ja)
