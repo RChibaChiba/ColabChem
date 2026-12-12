@@ -14,6 +14,7 @@
 | ColabDFT SPE | DFT一点計算のみ（MLIPもトークンも不要） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_SPE.ipynb) |
 | ColabDFT ESP | DFT一点計算と静電ポテンシャル（ESP）の3D表示（MLIPもトークンも不要） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_ESP.ipynb) |
 | ColabDFT MO | DFT一点計算と分子軌道（HOMO・LUMO など）の3D表示（MLIPもトークンも不要） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_MO.ipynb) |
+| ColabDFT Fukui | N・N±1 の DFT から Fukui 関数、Hirshfeld・CM5 電荷、概念DFTの指標（MLIPもトークンも不要） | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RChibaChiba/ColabChem/blob/main/ColabDFT_Fukui.ipynb) |
 
 Google Colabで開いて「すべて実行」するだけで、Metaの機械学習ポテンシャル（MLIP。既定は **UMA**、ほかに eSEN・AllScAIP）を使って分子の構造最適化、緩和スキャン、遷移状態探索ができるノートブックです。xyz か Gaussian の gjf で構造を入れて、電荷とスピン多重度を指定するだけで使えます。
 
@@ -36,6 +37,7 @@ Google Colabで開いて「すべて実行」するだけで、Metaの機械学�
 - 手元の構造をそのまま DFT で一点計算（[ColabDFT SPE](#colabdft-spe)）
 - 手元の構造の静電ポテンシャル（ESP）を等密度面に色付けして表示（[ColabDFT ESP](#colabdft-esp)）
 - 手元の構造の HOMO・LUMO などの分子軌道を等値面で表示（[ColabDFT MO](#colabdft-mo)）
+- 手元の構造の Fukui 関数（どの原子が求電子剤・求核剤に攻撃されやすいか）と Hirshfeld・CM5 電荷（[ColabDFT Fukui](#colabdft-fukui)）
 
 対象外：IRC そのもの（TS ノートの簡易IRCは、虚振動の向きにずらして最適化するだけ）、周期系（結晶・表面）の最適化
 
@@ -287,6 +289,25 @@ xyz に複数の構造が入っている場合は先頭だけを計算します�
 | `<出力名>_dft.csv` | DFT 一点計算のエネルギー |
 | `<出力名>_log.txt` | 入力条件、ソフトのバージョン、計算結果、HOMO・LUMO のエネルギーとギャップ |
 
+## ColabDFT Fukui
+
+[ColabDFT_Fukui.ipynb](ColabDFT_Fukui.ipynb) は、入力した構造のまま電子数 N・N+1・N−1 の3つの DFT 一点計算を行い、電子密度の差から Fukui 関数（f⁺、f⁻、f⁰ と二重記述子 Δf）を求めるノートです。原子ごとの値（Hirshfeld の電子数の差）の表と、選んだ関数の等値面の 3D 表示を出します。N 電子の状態の Hirshfeld 電荷と CM5 電荷、垂直イオン化エネルギー・電子親和力と、そこから求める化学ポテンシャル μ、硬さ η、求電子性指数 ω も出します。DFT を3回計算するので、ESP のノートのおよそ3倍の時間がかかります。f⁺ と電子親和力はアニオンの計算なので、def2-TZVPD のほうが信頼できます。構造の最適化はせず、MLIP もトークンもいりません。電荷、多重度、汎関数、基底関数の項目は [ColabDFT SPE](#colabdft-spe) と同じです。
+
+| 項目 | 既定値 | 説明 |
+|---|---|---|
+| `cation_multiplicity`、`anion_multiplicity` | 0 | N−1・N+1 の状態の多重度。0 なら自動（閉殻なら 2、開殻なら N より1つ低い多重度） |
+| `fukui_view` | f- | 3D 表示する関数（f⁻、f⁺、f⁰、Δf）。cube は4つとも ZIP に入る |
+| `isovalue` | 0.005 | 等値面の値 ±（e/Bohr³）。緑が正、紫が負 |
+| `grid_quality` | standard | 格子の間隔。coarse 0.5 / standard 0.35 / fine 0.25 Bohr |
+
+| ファイル | 内容 |
+|---|---|
+| `<出力名>_fukui.csv` | 原子ごとの Hirshfeld 電荷（N, N+1, N−1）、CM5 電荷（N）、f⁺、f⁻、f⁰、Δf |
+| `<出力名>_fukui_minus.cube`、`_fukui_plus.cube`、`_fukui_zero.cube`、`_dual_descriptor.cube` | 格子上の f⁻、f⁺、f⁰、Δf（e/Bohr³） |
+| `<出力名>_spe.xyz` | 計算した構造。コメント行に N 電子のエネルギーと計算条件 |
+| `<出力名>_dft.csv` | 3つの状態の DFT エネルギー |
+| `<出力名>_log.txt` | 入力条件、ソフトのバージョン、各状態のエネルギー、IP・EA・μ・η・ω、Fukui の大きい原子 |
+
 ## DFT のメモリと時間
 
 MLIP のノート（ColabMLIP Opt、TS、Workflow）では、DFT の一点計算がうまくいかなくても、**DFT だけを飛ばして MLIP の結果の保存まで進みます**。飛ばしたときは理由を注意として表示し、`log.txt` にも書きます。途中の構造まで終わっていれば、その分のエネルギーは `dft.csv` に入ります。
@@ -301,7 +322,7 @@ DFT を飛ばすのは次のときです。
 
 **メモリの注意**：メモリが足りるか怪しいときは、「Prepare the structure(s)」のセル（MLIP の計算を始める前）と DFT のセルで注意を出します。3中心積分の大きさは上限の見積もりで、実際は小さい積分を省くのでこれより小さくなることが多いです。目安として、T4（GPU 15 GB、CPU 約 12 GB）では、80 原子程度の分子なら def2-SVP は GPU に収まり、def2-TZVP 以上は CPU のメモリも足りなくなる見込みで DFT を飛ばします。
 
-ColabDFT SPE、ESP、MO は DFT そのものが目的なので、飛ばさずに計算します。メモリが怪しいときは注意だけ出します。
+ColabDFT SPE、ESP、MO、Fukui は DFT そのものが目的なので、飛ばさずに計算します。メモリが怪しいときは注意だけ出します。
 
 Colab のタイムアウトについて：
 
@@ -324,6 +345,7 @@ Colab のタイムアウトについて：
 | `dft.py` | DFT の一点計算（gpu4pyscf、使えなければ CPU の PySCF）、メモリの見積もり、時間の上限 |
 | `esp.py` | 格子上の電子密度と ESP、cube の書き出し、等密度面の表示 |
 | `mo.py`、`mo_explorer.html` | 格子上の分子軌道、軌道のエネルギー、クリックできる準位図と正・負の等値面の表示 |
+| `fukui.py` | N・N±1 の DFT、Hirshfeld の解析、CM5 電荷、Fukui 関数と概念 DFT の指標 |
 | `gaussian.py` | Gaussian の log（opt / scan / freq / 経路）と gjf の書き出し |
 | `output.py` | log.txt と ZIP |
 
@@ -401,7 +423,7 @@ ColabChem の開発には AI コーディング支援（Claude Code）を使い�
 | [cuTENSOR](https://developer.nvidia.com/cutensor)（`cutensor-cu12`） | Opt、TS、Workflow（DFT）、ColabDFT | NVIDIA のプロプライエタリライセンス |
 | [PySCF](https://github.com/pyscf/pyscf) | Opt、TS、Workflow（DFT）、ColabDFT | Apache-2.0 |
 | [pyscf-dispersion](https://github.com/pyscf/dispersion) | Opt、TS、Workflow（DFT）、ColabDFT | Apache-2.0 |
-| [RDKit](https://github.com/rdkit/rdkit) | ColabDFT ESP・MO（入力を「draw」にしたときだけ） | BSD-3-Clause |
-| [JSME](https://jsme-editor.github.io/)（構造エディタ。インストールせず、表示するときにブラウザが jsDelivr から読み込む） | ColabDFT ESP・MO（入力を「draw」にしたときだけ） | BSD-3-Clause |
+| [RDKit](https://github.com/rdkit/rdkit) | ColabDFT ESP・MO・Fukui（入力を「draw」にしたときだけ） | BSD-3-Clause |
+| [JSME](https://jsme-editor.github.io/)（構造エディタ。インストールせず、表示するときにブラウザが jsDelivr から読み込む） | ColabDFT ESP・MO・Fukui（入力を「draw」にしたときだけ） | BSD-3-Clause |
 
 ここに書いたライセンスは、2026年11月時点で各パッケージの配布元（PyPI と Ubuntu のパッケージ）に書かれているものです。ほかにも、これらが依存するライブラリ（PyTorch、NumPy、SciPy など）が一緒にインストールされます。正確な条件は、それぞれの配布元で確認してください。
