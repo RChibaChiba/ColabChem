@@ -20,6 +20,8 @@ Google Colab notebooks for geometry optimization, relaxed scans and transition s
 
 Each notebook comes in two versions with the same code: the English one (`<name>_en.ipynb`, linked from this README) and the Japanese one (`<name>.ipynb`), which differ only in the explanation at the top. Forms, messages and logs are in English in both; error messages also show a Japanese translation.
 
+ColabChem is for everyday first looks (a quick optimization, a rough scan, one DFT single point), made so that people used to Gaussian and GaussView can run them just by filling in a form. For full reaction-path analysis, there are excellent tools: [pdb2reaction](https://github.com/t-0hmura/pdb2reaction) and [ColabReaction](https://github.com/BILAB/ColabReaction).
+
 <!-- TODO: add a screenshot (e.g. docs/screenshot.png) -->
 
 ## Features
@@ -385,6 +387,8 @@ For the notebooks that use an MLIP (ColabMLIP), also cite (not needed for ColabD
 - fairchem: https://github.com/facebookresearch/fairchem
 - X. Fu *et al.*, "Learning Smooth and Expressive Interatomic Potentials for Physical Property Prediction", arXiv:2502.12147 (2025) (when eSEN is used).
 - E. Qu *et al.*, "A recipe for scalable attention-based ML potentials: unlocking long-range accuracy with all-to-all node attention", arXiv:2603.06567 (2026) (when AllScAIP is used).
+
+Related tool (not used inside ColabChem): pdb2reaction (T. Ohmura, H. Sato, T. Terada, *ACS Omega* (2026), https://doi.org/10.1021/acsomega.6c08242)
 
 If you used the transition state search of ColabMLIP TS, also cite:
 

@@ -69,6 +69,7 @@ header { padding: 20px 0 36px; }
 .lang span { background: var(--tag); color: var(--tag-ink); font-weight: 600; }
 header h1 { margin: 0 0 8px; font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.2; letter-spacing: -.01em; }
 header p { margin: 0; max-width: 42em; color: var(--muted); font-size: 1.06rem; }
+header .aim { margin-top: 12px; font-size: .94rem; }
 h2 { margin: 48px 0 16px; font-size: 1.3rem; line-height: 1.4; }
 .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 .card {
@@ -140,6 +141,7 @@ footer p { margin: 0 0 6px; }
     </div>
     <h1>ColabChem</h1>
     <p>Google Colab で開いて「すべて実行」を押し、構造ファイルを選ぶだけ。Meta の機械学習ポテンシャル（MLIP。UMA・eSEN・AllScAIP）による構造最適化・スキャン・遷移状態探索と、DFT の一点計算・静電ポテンシャル・分子軌道（HOMO・LUMO）の表示ができます。</p>
+    <p class="aim">「とりあえず最適化だけ」「スキャンをざっと」といった日常の下見計算のために作りました。反応経路の本格的な解析には、<a href="https://github.com/t-0hmura/pdb2reaction">pdb2reaction</a> や <a href="https://github.com/BILAB/ColabReaction">ColabReaction</a> という素晴らしいツールがあります。</p>
   </header>
 
   <main>
