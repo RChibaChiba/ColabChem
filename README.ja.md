@@ -20,6 +20,8 @@ Google Colabで開いて「すべて実行」するだけで、Metaの機械学�
 
 ノートのフォーム・メッセージ・ログは英語です。エラーには日本語の説明も出ます。ノート冒頭の説明とこの README は日本語です。冒頭の説明が英語のノートは、同じ名前に `_en` を付けたもの（例：`ColabMLIP_Opt_en.ipynb`）で、中身のコードは同じです。
 
+「とりあえず最適化だけ」「スキャンをざっと」「DFT 一点で締めたい」といった日常の下見計算を、Gaussian と GaussView に慣れた人がフォーム入力だけで済ませられるように作りました。反応経路の本格的な解析には、[pdb2reaction](https://github.com/t-0hmura/pdb2reaction) や [ColabReaction](https://github.com/BILAB/ColabReaction) という素晴らしいツールがあります。
+
 <!-- TODO: 画面のスクリーンショットを置く（例：docs/screenshot.png） -->
 
 ## できること
@@ -385,6 +387,8 @@ MLIP を使うノート（ColabMLIP）では、次も引用してください（
 - fairchem: https://github.com/facebookresearch/fairchem
 - X. Fu *et al.*, "Learning Smooth and Expressive Interatomic Potentials for Physical Property Prediction", arXiv:2502.12147 (2025)（eSEN を使った場合）
 - E. Qu *et al.*, "A recipe for scalable attention-based ML potentials: unlocking long-range accuracy with all-to-all node attention", arXiv:2603.06567 (2026)（AllScAIP を使った場合）
+
+関連ツール（ColabChem の中では使っていません）：pdb2reaction（T. Ohmura, H. Sato, T. Terada, *ACS Omega* (2026), https://doi.org/10.1021/acsomega.6c08242）
 
 ColabMLIP TS で遷移状態探索を使った場合は、次も引用してください。
 

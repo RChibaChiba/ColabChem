@@ -69,6 +69,7 @@ header { padding: 20px 0 36px; }
 .lang span { background: var(--tag); color: var(--tag-ink); font-weight: 600; }
 header h1 { margin: 0 0 8px; font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.2; letter-spacing: -.01em; }
 header p { margin: 0; max-width: 42em; color: var(--muted); font-size: 1.06rem; }
+header .aim { margin-top: 12px; font-size: .94rem; }
 h2 { margin: 48px 0 16px; font-size: 1.3rem; line-height: 1.4; }
 .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 .card {
@@ -140,6 +141,7 @@ footer p { margin: 0 0 6px; }
     </div>
     <h1>ColabChem</h1>
     <p>Open a notebook in Google Colab, choose "Run all" and pick a structure file. Geometry optimization, relaxed scans and transition state searches with Meta's machine learning potentials (MLIPs: UMA, eSEN and AllScAIP), plus DFT single points with views of the electrostatic potential and molecular orbitals (HOMO, LUMO).</p>
+    <p class="aim">Made for everyday first looks: a quick optimization, a rough scan. For full reaction-path analysis, there are excellent tools: <a href="https://github.com/t-0hmura/pdb2reaction">pdb2reaction</a> and <a href="https://github.com/BILAB/ColabReaction">ColabReaction</a>.</p>
   </header>
 
   <main>
